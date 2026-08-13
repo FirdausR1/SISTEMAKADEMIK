@@ -139,6 +139,41 @@ class UserController extends Controller
         // 
     }
 
+    public function updateAdmin(Request $request, $id)
+    {
+        $this->validate($request, [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,'.$id,
+            'password' => 'nullable|string|min:8',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->name = $request->name;
+        $user->email = $request->email;
+        
+        if ($request->password) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        if ($user->role == 'Guru') {
+            $guru = Guru::where('id_card', $user->id_card)->first();
+            if ($guru) {
+                $guru->nama_guru = $request->name;
+                $guru->save();
+            }
+        } elseif ($user->role == 'Siswa') {
+            $siswa = Siswa::where('no_induk', $user->no_induk)->first();
+            if ($siswa) {
+                $siswa->nama_siswa = strtolower($request->name);
+                $siswa->save();
+            }
+        }
+
+        return redirect()->back()->with('success', 'Data user berhasil diperbarui!');
+    }
+
     /**
      * Remove the specified resource from storage.
      *
@@ -395,9 +430,12 @@ class UserController extends Controller
 
     public function cek_email(Request $request)
     {
-        $countUser = User::where('email', $request->email)->count();
+        $countUser = User::where('email', $request->email)
+                        ->orWhere('no_induk', $request->email)
+                        ->orWhere('id_card', $request->email)
+                        ->count();
         if ($countUser >= 1) {
-            return response()->json(['success' => 'Email Anda Benar']);
+            return response()->json(['success' => 'Email/NIS Anda Benar']);
         } else {
             return response()->json(['error' => 'Maaf user not found!']);
         }
@@ -405,9 +443,11 @@ class UserController extends Controller
 
     public function cek_password(Request $request)
     {
-        $user = User::where('email', $request->email)->first();
-        $countUser = User::where('email', $request->email)->count();
-        if ($countUser >= 1) {
+        $user = User::where('email', $request->email)
+                    ->orWhere('no_induk', $request->email)
+                    ->orWhere('id_card', $request->email)
+                    ->first();
+        if ($user) {
             if (Hash::check($request->password, $user->password)) {
                 return response()->json(['success' => 'Password Anda Benar']);
             } else {

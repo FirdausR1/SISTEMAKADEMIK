@@ -20,7 +20,7 @@ class CreateRapotTable extends Migration
             $table->integer('guru_id');
             $table->integer('mapel_id');
             $table->string('p_nilai', 5);
-            $table->string('p_predikat', 5);
+            $table->string('p_predikat', 5)->nullable();
             $table->text('p_deskripsi');
             $table->string('k_nilai', 5)->nullable();
             $table->string('k_predikat', 5)->nullable();

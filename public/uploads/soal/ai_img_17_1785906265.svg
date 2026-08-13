@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="300" viewBox="0 0 650 300">
+            <defs>
+                <linearGradient id="bgGrad17" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4f46e5"/>
+                    <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+                <filter id="shadow17" x="-10%" y="-10%" width="120%" height="120%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.2"/>
+                </filter>
+            </defs>
+            <rect width="650" height="300" rx="14" fill="url(#bgGrad17)"/>
+            <rect x="15" y="15" width="620" height="270" rx="10" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <circle cx="80" cy="150" r="45" fill="#ffffff" fill-opacity="0.2"/>
+            <text x="80" y="163" font-family="Arial, sans-serif" font-size="38" text-anchor="middle" fill="#ffffff">✨</text>
+            <text x="145" y="85" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">AI GENERATED EDUCATIONAL GRAPHIC</text>
+            <text x="145" y="115" font-family="Arial, sans-serif" font-size="14" fill="#f8fafc">Visual Learning & Contextual Reference</text>
+            <g transform="translate(145, 140)" filter="url(#shadow17)">
+                <rect x="0" y="0" width="460" height="110" rx="10" fill="#ffffff"/>
+                <text x="20" y="35" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#4f46e5">PROMPT VISUAL:</text>
+                <text x="20" y="65" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">"diagram adaptasi tanaman vegetasi dataran tinggi pegunungan"</text>
+                <text x="20" y="92" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Verified Educational Illustration Asset • High Definition</text>
+            </g>
+        </svg>

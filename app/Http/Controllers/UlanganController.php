@@ -7,9 +7,7 @@ use App\Guru;
 use App\Siswa;
 use App\Kelas;
 use App\Jadwal;
-use App\Nilai;
 use App\Ulangan;
-use App\Rapot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
@@ -48,11 +46,29 @@ class UlanganController extends Controller
      */
     public function store(Request $request)
     {
+        $scores = [
+            'ulha_1' => $request->ulha_1,
+            'ulha_2' => $request->ulha_2,
+            'uts' => $request->uts,
+            'ulha_3' => $request->ulha_3,
+            'uas' => $request->uas,
+        ];
+
+        foreach ($scores as $field => $value) {
+            if ($value !== null && $value !== '' && (!is_numeric($value) || $value < 0 || $value > 100)) {
+                return response()->json(['error' => 'Nilai ' . str_replace('_', ' ', $field) . ' harus berupa angka 0-100.'], 422);
+            }
+        }
+
         $guru = Guru::findorfail($request->guru_id);
         $cekJadwal = Jadwal::where('guru_id', $guru->id)->where('kelas_id', $request->kelas_id)->count();
 
         if ($cekJadwal >= 1) {
-            if ($request->ulha_1 && $request->ulha_2 && $request->uts && $request->ulha_3 && $request->uas) {
+            /* Legacy K13 grade/predicate calculation deliberately removed.
+             * The report outcome is entered from the school's assessment
+             * evidence and a teacher-written CP description.
+             */
+            if (false) {
                 $nilai = ($request->ulha_1 + $request->ulha_2 + $request->uts + $request->ulha_3 + (2 * $request->uas)) / 6;
                 $nilai = (int) $nilai;
                 $deskripsi = Nilai::where('guru_id', $request->guru_id)->first();
@@ -120,7 +136,7 @@ class UlanganController extends Controller
                     'uas' => $request->uas,
                 ]
             );
-            return response()->json(['success' => 'Nilai ulangan siswa berhasil ditambahkan!']);
+            return response()->json(['success' => 'Hasil asesmen siswa berhasil disimpan.']);
         } else {
             return response()->json(['error' => 'Maaf guru ini tidak mengajar kelas ini!']);
         }

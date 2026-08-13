@@ -10,11 +10,25 @@ class Siswa extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['no_induk', 'nis', 'nama_siswa', 'kelas_id', 'jk', 'telp', 'tmp_lahir', 'tgl_lahir', 'foto'];
+    protected $fillable = [
+        'no_induk', 'nis', 'nisn', 'nama_siswa', 'kelas_id', 'tapel_id', 'jk', 'telp', 
+        'tmp_lahir', 'tgl_lahir', 'agama', 'alamat', 'nama_ayah', 'nama_ibu', 
+        'pekerjaan_ayah', 'pekerjaan_ibu', 'no_telp_ortu', 'foto', 'ttd'
+    ];
 
     public function kelas()
     {
         return $this->belongsTo('App\Kelas')->withDefault();
+    }
+
+    public function tapel()
+    {
+        return $this->belongsTo('App\Tapel')->withDefault();
+    }
+
+    public function absensi()
+    {
+        return $this->hasMany('App\AbsenSiswa');
     }
 
     public function ulangan($id)

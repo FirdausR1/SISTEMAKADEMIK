@@ -1,14 +1,14 @@
 @extends('template_backend.home')
-@section('heading', 'Nilai Rapot')
+@section('heading', 'Hasil Asesmen')
 @section('page')
-  <li class="breadcrumb-item active">Nilai Rapot</li>
+  <li class="breadcrumb-item active">Hasil Asesmen</li>
 @endsection
 @section('content')
 <div class="col-md-12">
     <!-- general form elements -->
     <div class="card card-primary">
       <div class="card-header">
-        <h3 class="card-title">Nilai Rapot Siswa</h3>
+        <h3 class="card-title">Hasil Asesmen Siswa</h3>
       </div>
       <!-- /.card-header -->
       <!-- form start -->
@@ -72,11 +72,11 @@
                         <tr>
                             <th class="ctr">No.</th>
                             <th>Mata Pelajaran</th>
-                            <th class="ctr">ULHA 1</th>
-                            <th class="ctr">ULHA 2</th>
-                            <th class="ctr">UTS</th>
-                            <th class="ctr">ULHA 3</th>
-                            <th class="ctr">UAS</th>
+                            <th class="ctr">Formatif 1</th>
+                            <th class="ctr">Formatif 2</th>
+                            <th class="ctr">Sumatif Tengah</th>
+                            <th class="ctr">Formatif 3</th>
+                            <th class="ctr">Sumatif Akhir</th>
                         </tr>
                     </thead>
                     <tbody>

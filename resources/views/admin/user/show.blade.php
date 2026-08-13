@@ -54,8 +54,47 @@
                   <form action="{{ route('user.destroy', $data->id) }}" method="post">
                     @csrf
                     @method('delete')
+                    <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editUserModal-{{ $data->id }}">
+                        <i class="nav-icon fas fa-edit"></i> &nbsp; Edit
+                    </button>
                     <button class="btn btn-danger btn-sm"><i class="nav-icon fas fa-trash-alt"></i> &nbsp; Hapus</button>
                   </form>
+
+                  <!-- Modal Edit User -->
+                  <div class="modal fade" id="editUserModal-{{ $data->id }}" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <form action="{{ route('user.updateAdmin', $data->id) }}" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="editUserModalLabel">Edit User: {{ $data->name }}</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="form-group">
+                                        <label>Username</label>
+                                        <input type="text" name="name" class="form-control" value="{{ $data->name }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Email</label>
+                                        <input type="email" name="email" class="form-control" value="{{ $data->email }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Password Baru</label>
+                                        <input type="password" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin diubah">
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                  </div>
                 </td>
               </tr>
             @endforeach

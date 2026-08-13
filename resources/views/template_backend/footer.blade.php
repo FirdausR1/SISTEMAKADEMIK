@@ -1,6 +1,6 @@
-<footer class="main-footer">
+    <footer class="main-footer">
         <marquee>
-            <strong>Copyright &copy; <script>document.write(new Date().getFullYear());</script> &diams; <a href="http://smkn1jenpo.sch.id/">SMK Negeri 1 Jenangan Ponorogo</a>. </strong>
+            <strong>Copyright &copy; <script>document.write(new Date().getFullYear());</script> &diams; <a href="#">{{ isset($sekolah_setting) && $sekolah_setting->nama_sekolah ? $sekolah_setting->nama_sekolah : 'SIAKAD' }}</a>. </strong>
         </marquee>
     </footer>
 

@@ -19,4 +19,9 @@ class Absen extends Model
     }
 
     protected $table = 'absensi_guru';
+
+    public function tapel()
+    {
+        return $this->belongsTo('App\Tapel');
+    }
 }

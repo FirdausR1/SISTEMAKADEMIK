@@ -11,6 +11,7 @@
     <div class="card">
         <div class="card-header">
             <a href="{{ route('siswa.index') }}" class="btn btn-default btn-sm"><i class="nav-icon fas fa-arrow-left"></i> &nbsp; Kembali</a>
+            <a href="{{ route('siswa.kelas.cetak-kartu', Crypt::encrypt($kelas->id)) }}" class="btn btn-primary btn-sm float-right"><i class="fas fa-file-pdf"></i> &nbsp; Cetak PDF Masal</a>
         </div>
         <!-- /.card-header -->
         <div class="card-body">
@@ -20,6 +21,7 @@
                     <th>No.</th>
                     <th>Nama Siswa</th>
                     <th>No Induk</th>
+                    <th>Tahun Pelajaran / Semester</th>
                     <th>Foto</th>
                     <th>Aksi</th>
                 </tr>
@@ -30,6 +32,7 @@
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $data->nama_siswa }}</td>
                         <td>{{ $data->no_induk }}</td>
+                        <td>{{ $data->tapel->tahun_pelajaran ?: '-' }} / {{ $data->tapel->semester ?: '-' }}</td>
                         <td>
                             <a href="{{ asset($data->foto) }}" data-toggle="lightbox" data-title="Foto {{ $data->nama_siswa }}" data-gallery="gallery" data-footer='<a href="{{ route('siswa.ubah-foto', Crypt::encrypt($data->id)) }}" id="linkFotoGuru" class="btn btn-link btn-block btn-light"><i class="nav-icon fas fa-file-upload"></i> &nbsp; Ubah Foto</a>'>
                                 <img src="{{ asset($data->foto) }}" width="130px" class="img-fluid mb-2">
@@ -41,6 +44,7 @@
                                 @csrf
                                 @method('delete')
                                 <a href="{{ route('siswa.show', Crypt::encrypt($data->id)) }}" class="btn btn-info btn-sm mt-2"><i class="nav-icon fas fa-id-card"></i> &nbsp; Detail</a>
+                                <a href="{{ route('siswa.qr', Crypt::encrypt($data->id)) }}" class="btn btn-warning btn-sm mt-2"><i class="fas fa-qrcode"></i> &nbsp; QR</a>
                                 <a href="{{ route('siswa.edit', Crypt::encrypt($data->id)) }}" class="btn btn-success btn-sm mt-2"><i class="nav-icon fas fa-edit"></i> &nbsp; Edit</a>
                                 <button class="btn btn-danger btn-sm mt-2"><i class="nav-icon fas fa-trash-alt"></i> &nbsp; Hapus</button>
                             </form>

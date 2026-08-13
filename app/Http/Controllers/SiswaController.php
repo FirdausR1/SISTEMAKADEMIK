@@ -6,7 +6,9 @@ use PDF;
 use App\User;
 use App\Kelas;
 use App\Siswa;
+use App\Tapel;
 use App\Exports\SiswaExport;
+use App\Exports\TemplateSiswaExport;
 use App\Imports\SiswaImport;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -23,7 +25,8 @@ class SiswaController extends Controller
     public function index()
     {
         $kelas = Kelas::OrderBy('nama_kelas', 'asc')->get();
-        return view('admin.siswa.index', compact('kelas'));
+        $tapel = Tapel::orderBy('tahun_pelajaran', 'desc')->orderBy('semester', 'desc')->get();
+        return view('admin.siswa.index', compact('kelas', 'tapel'));
     }
 
     /**
@@ -48,7 +51,12 @@ class SiswaController extends Controller
             'no_induk' => 'required|string|unique:siswa',
             'nama_siswa' => 'required',
             'jk' => 'required',
-            'kelas_id' => 'required'
+            'kelas_id' => 'required',
+            'tapel_id' => 'required|exists:tapel,id',
+            'email' => 'nullable|string|email|max:255|unique:users',
+            'password' => 'nullable|string|min:6',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'ttd' => 'nullable|string',
         ]);
 
         if ($request->foto) {
@@ -64,19 +72,50 @@ class SiswaController extends Controller
             }
         }
 
-        Siswa::create([
+        $nameTtd = $this->saveSignature($request->ttd);
+
+        $siswa = Siswa::create([
             'no_induk' => $request->no_induk,
-            'nis' => $request->nis,
+            'nis' => $request->nis ?? $request->no_induk,
+            'nisn' => $request->nisn,
             'nama_siswa' => $request->nama_siswa,
             'jk' => $request->jk,
             'kelas_id' => $request->kelas_id,
+            'tapel_id' => $request->tapel_id,
             'telp' => $request->telp,
             'tmp_lahir' => $request->tmp_lahir,
             'tgl_lahir' => $request->tgl_lahir,
-            'foto' => $nameFoto
+            'agama' => $request->agama,
+            'alamat' => $request->alamat,
+            'nama_ayah' => $request->nama_ayah,
+            'nama_ibu' => $request->nama_ibu,
+            'pekerjaan_ayah' => $request->pekerjaan_ayah,
+            'pekerjaan_ibu' => $request->pekerjaan_ibu,
+            'no_telp_ortu' => $request->no_telp_ortu,
+            'foto' => $nameFoto,
+            'ttd' => $nameTtd
         ]);
 
-        return redirect()->back()->with('success', 'Berhasil menambahkan data siswa baru!');
+        $email = $request->email ?: ($request->no_induk . '@siswa.com');
+        $firstName = strtolower(explode(' ', trim($request->nama_siswa))[0]);
+        $firstNameClean = preg_replace('/[^a-z0-9]/', '', $firstName);
+        $defaultPassword = $firstNameClean . $request->no_induk;
+        $password = $request->password ? bcrypt($request->password) : bcrypt($defaultPassword);
+
+        User::create([
+            'name' => $request->nama_siswa,
+            'email' => $email,
+            'password' => $password,
+            'role' => 'Siswa',
+            'no_induk' => $request->no_induk,
+        ]);
+
+        return redirect()->back()->with('success', 'Berhasil menambahkan data siswa baru beserta akun user login!');
+    }
+
+    public function download_template()
+    {
+        return Excel::download(new TemplateSiswaExport, 'template_import_siswa.xlsx');
     }
 
     /**
@@ -103,7 +142,8 @@ class SiswaController extends Controller
         $id = Crypt::decrypt($id);
         $siswa = Siswa::findorfail($id);
         $kelas = Kelas::all();
-        return view('admin.siswa.edit', compact('siswa', 'kelas'));
+        $tapel = Tapel::orderBy('tahun_pelajaran', 'desc')->orderBy('semester', 'desc')->get();
+        return view('admin.siswa.edit', compact('siswa', 'kelas', 'tapel'));
     }
 
     /**
@@ -118,7 +158,10 @@ class SiswaController extends Controller
         $this->validate($request, [
             'nama_siswa' => 'required',
             'jk' => 'required',
-            'kelas_id' => 'required'
+            'kelas_id' => 'required',
+            'tapel_id' => 'required|exists:tapel,id',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'ttd' => 'nullable|string'
         ]);
 
         $siswa = Siswa::findorfail($id);
@@ -132,16 +175,53 @@ class SiswaController extends Controller
         }
         $siswa_data = [
             'nis' => $request->nis,
+            'nisn' => $request->nisn,
             'nama_siswa' => $request->nama_siswa,
             'jk' => $request->jk,
             'kelas_id' => $request->kelas_id,
+            'tapel_id' => $request->tapel_id,
             'telp' => $request->telp,
             'tmp_lahir' => $request->tmp_lahir,
             'tgl_lahir' => $request->tgl_lahir,
+            'agama' => $request->agama,
+            'alamat' => $request->alamat,
+            'nama_ayah' => $request->nama_ayah,
+            'nama_ibu' => $request->nama_ibu,
+            'pekerjaan_ayah' => $request->pekerjaan_ayah,
+            'pekerjaan_ibu' => $request->pekerjaan_ibu,
+            'no_telp_ortu' => $request->no_telp_ortu,
         ];
+
+        if ($request->foto) {
+            $foto = $request->foto;
+            $new_foto = date('siHdmY') . '_' . $foto->getClientOriginalName();
+            $foto->move('uploads/siswa/', $new_foto);
+            $siswa_data['foto'] = 'uploads/siswa/' . $new_foto;
+        }
+
+        if ($request->filled('ttd')) {
+            $siswa_data['ttd'] = $this->saveSignature($request->ttd);
+        }
+
         $siswa->update($siswa_data);
 
         return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil diperbarui!');
+    }
+
+    private function saveSignature($signature)
+    {
+        if (!$signature || !preg_match('/^data:image\/png;base64,(.+)$/', $signature, $matches)) {
+            return null;
+        }
+
+        $image = base64_decode($matches[1], true);
+        if ($image === false || strlen($image) > 2 * 1024 * 1024) {
+            return null;
+        }
+
+        $filename = 'uploads/siswa/ttd_' . uniqid() . '.png';
+        file_put_contents(public_path($filename), $image);
+        return $filename;
     }
 
     /**
@@ -270,12 +350,13 @@ class SiswaController extends Controller
     public function import_excel(Request $request)
     {
         $this->validate($request, [
-            'file' => 'required|mimes:csv,xls,xlsx'
+            'file' => 'required|mimes:csv,xls,xlsx',
+            'tapel_id' => 'required|exists:tapel,id'
         ]);
         $file = $request->file('file');
         $nama_file = rand() . $file->getClientOriginalName();
         $file->move('file_siswa', $nama_file);
-        Excel::import(new SiswaImport, public_path('/file_siswa/' . $nama_file));
+        Excel::import(new SiswaImport($request->tapel_id), public_path('/file_siswa/' . $nama_file));
         return redirect()->back()->with('success', 'Data Siswa Berhasil Diimport!');
     }
 

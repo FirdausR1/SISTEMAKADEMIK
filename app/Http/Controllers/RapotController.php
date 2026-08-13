@@ -54,19 +54,21 @@ class RapotController extends Controller
         if ($cekJadwal >= 1) {
             Rapot::updateOrCreate(
                 [
-                    'id' => $request->id
-                ],
-                [
                     'siswa_id' => $request->siswa_id,
                     'kelas_id' => $request->kelas_id,
                     'guru_id' => $request->guru_id,
                     'mapel_id' => $guru->mapel_id,
-                    'k_nilai' => $request->nilai,
-                    'k_predikat' => $request->predikat,
-                    'k_deskripsi' => $request->deskripsi,
+                ],
+                [
+                    'p_nilai' => $request->p_nilai,
+                    'p_predikat' => null,
+                    'p_deskripsi' => $request->p_deskripsi ?? '-',
+                    'k_nilai' => $request->k_nilai,
+                    'k_predikat' => null,
+                    'k_deskripsi' => $request->k_deskripsi ?? '-',
                 ]
             );
-            return response()->json(['success' => 'Nilai rapot siswa berhasil ditambahkan!']);
+            return response()->json(['success' => 'Nilai rapot siswa berhasil disimpan.']);
         } else {
             return response()->json(['error' => 'Maaf guru ini tidak mengajar kelas ini!']);
         }
@@ -131,7 +133,17 @@ class RapotController extends Controller
         $kelas = Kelas::findorfail($siswa->kelas_id);
         $jadwal = Jadwal::orderBy('mapel_id')->where('kelas_id', $kelas->id)->get();
         $mapel = $jadwal->groupBy('mapel_id');
-        return view('admin.rapot.show', compact('mapel', 'siswa', 'kelas'));
+        
+        // Dapodik additions
+        $siswaEkskul = \App\SiswaEkskul::where('siswa_id', $siswa->id)->get();
+        $absenHadir = \App\AbsenSiswa::where('siswa_id', $siswa->id)->where('kehadiran_id', 1)->count();
+        $absenIzinSakit = \App\AbsenSiswa::where('siswa_id', $siswa->id)->whereIn('kehadiran_id', [2, 4])->count();
+        $absenAlpa = \App\AbsenSiswa::where('siswa_id', $siswa->id)->where('kehadiran_id', 6)->count();
+        
+        // Sikap Spiritual dan Sosial
+        $sikap = \App\Sikap::where('siswa_id', $siswa->id)->get();
+        
+        return view('admin.rapot.show', compact('mapel', 'siswa', 'kelas', 'siswaEkskul', 'absenIzinSakit', 'absenAlpa', 'sikap'));
     }
 
     public function predikat(Request $request)
@@ -159,6 +171,27 @@ class RapotController extends Controller
             );
         }
         return response()->json($newForm);
+    }
+
+    public function cetak_pdf($id)
+    {
+        $id = Crypt::decrypt($id);
+        $siswa = Siswa::findorfail($id);
+        $kelas = Kelas::findorfail($siswa->kelas_id);
+        $jadwal = Jadwal::where('kelas_id', $kelas->id)->orderBy('mapel_id')->get();
+        $mapel = $jadwal->groupBy('mapel_id');
+        $sekolah = \App\Sekolah::first();
+
+        // Dapodik additions
+        $siswaEkskul = \App\SiswaEkskul::where('siswa_id', $siswa->id)->get();
+        $absenHadir = \App\AbsenSiswa::where('siswa_id', $siswa->id)->where('kehadiran_id', 1)->count();
+        $absenIzinSakit = \App\AbsenSiswa::where('siswa_id', $siswa->id)->whereIn('kehadiran_id', [2, 4])->count();
+        $absenAlpa = \App\AbsenSiswa::where('siswa_id', $siswa->id)->where('kehadiran_id', 6)->count();
+        
+        // Sikap Spiritual dan Sosial
+        $sikap = \App\Sikap::where('siswa_id', $siswa->id)->get();
+
+        return view('rapot-pdf', compact('siswa', 'kelas', 'mapel', 'sekolah', 'siswaEkskul', 'absenIzinSakit', 'absenAlpa', 'sikap'));
     }
 
     public function siswa()

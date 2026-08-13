@@ -2,8 +2,8 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="" class="brand-link" style="">
-        <img src="{{ asset('img/favicon.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3">
-        <span class="brand-text font-weight-light">SIAKAD</span>
+        <img src="{{ isset($sekolah_setting) && $sekolah_setting->logo ? asset($sekolah_setting->logo) : asset('img/favicon.png') }}" alt="Logo" class="brand-image img-circle elevation-3">
+        <span class="brand-text font-weight-light">{{ isset($sekolah_setting) && $sekolah_setting->nama_sekolah ? $sekolah_setting->nama_sekolah : 'SIAKAD' }}</span>
     </a>
 
     <!-- Sidebar -->
@@ -69,9 +69,27 @@
                                 </a>
                             </li>
                             <li class="nav-item">
+                                <a href="{{ route('prestasi.index') }}" class="nav-link" id="DataPrestasi">
+                                    <i class="fas fa-trophy nav-icon"></i>
+                                    <p>Prestasi Siswa</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <a href="{{ route('mapel.index') }}" class="nav-link" id="DataMapel">
                                     <i class="fas fa-book nav-icon"></i>
-                                    <p>Data Mapel</p>
+                                    <p>Struktur & Mata Pelajaran</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('tapel.index') }}" class="nav-link" id="DataTapel">
+                                    <i class="fas fa-calendar-check nav-icon"></i>
+                                    <p>Tahun Akademik</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('ekstrakurikuler.index') }}" class="nav-link" id="DataEkskul">
+                                    <i class="fas fa-futbol nav-icon"></i>
+                                    <p>Data Ekstrakurikuler</p>
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -123,6 +141,12 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="{{ route('tapel.trash') }}" class="nav-link" id="TrashTapel">
+                                        <i class="fas fa-calendar-check nav-icon"></i>
+                                        <p>Trash Tahun Akademik</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ route('user.trash') }}" class="nav-link" id="TrashUser">
                                         <i class="fas fa-user nav-icon"></i>
                                         <p>Trash User</p>
@@ -138,11 +162,29 @@
                             <p>Absensi Guru</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('absensi.siswa.scan') }}" class="nav-link" id="AbsensiSiswa">
+                            <i class="fas fa-qrcode nav-icon"></i>
+                            <p>Scan QR Siswa</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('absensi.siswa.rekap') }}" class="nav-link" id="RekapAbsensiSiswa">
+                            <i class="fas fa-calendar-alt nav-icon"></i>
+                            <p>Rekap Absen Siswa</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('izin.index') }}" class="nav-link" id="IzinSiswaMenu">
+                            <i class="fas fa-envelope-open-text nav-icon"></i>
+                            <p>Izin Siswa</p>
+                        </a>
+                    </li>
                     <li class="nav-item has-treeview" id="liNilai">
                         <a href="#" class="nav-link" id="Nilai">
                             <i class="nav-icon fas fa-file-signature"></i>
                             <p>
-                                Nilai
+                                Asesmen & Rapor
                                 <i class="fas fa-angle-left right"></i>
                             </p>
                         </a>
@@ -150,28 +192,28 @@
                             <li class="nav-item">
                                 <a href="{{ route('ulangan-kelas') }}" class="nav-link" id="Ulangan">
                                     <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Nilai Ulangan</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('sikap-kelas') }}" class="nav-link" id="Sikap">
-                                    <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Nilai Sikap</p>
+                                    <p>Hasil Asesmen</p>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a href="{{ route('rapot-kelas') }}" class="nav-link" id="Rapot">
                                     <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Nilai Rapot</p>
+                                    <p>Capaian Rapor</p>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('predikat') }}" class="nav-link" id="Deskripsi">
-                                    <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Deskripsi Predikat</p>
+                                <a href="{{ route('cbt.index') }}" class="nav-link" id="CbtAdmin">
+                                    <i class="fas fa-laptop-code nav-icon"></i>
+                                    <p>Ujian Online (CBT)</p>
                                 </a>
                             </li>
                         </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('sekolah.index') }}" class="nav-link" id="Pengaturan">
+                            <i class="nav-icon fas fa-school"></i>
+                            <p>Pengaturan Sekolah</p>
+                        </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('admin.pengumuman') }}" class="nav-link" id="Pengumuman">
@@ -193,16 +235,28 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('absensi.siswa.scan') }}" class="nav-link" id="AbsensiSiswa">
+                            <i class="fas fa-qrcode nav-icon"></i>
+                            <p>Scan QR Siswa</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('jadwal.guru') }}" class="nav-link" id="JadwalGuru">
                             <i class="fas fa-calendar-alt nav-icon"></i>
                             <p>Jadwal</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('absen-ekskul.index') }}" class="nav-link" id="Ekskul">
+                            <i class="fas fa-futbol nav-icon"></i>
+                            <p>Absensi Ekskul</p>
                         </a>
                     </li>
                     <li class="nav-item has-treeview" id="liNilaiGuru">
                         <a href="#" class="nav-link" id="NilaiGuru">
                             <i class="nav-icon fas fa-file-signature"></i>
                             <p>
-                                Nilai
+                                Asesmen & Rapor
                                 <i class="fas fa-angle-left right"></i>
                             </p>
                         </a>
@@ -210,31 +264,73 @@
                             <li class="nav-item">
                                 <a href="{{ route('ulangan.index') }}" class="nav-link" id="UlanganGuru">
                                     <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Entry Nilai Ulangan</p>
+                                    <p>Entry Hasil Asesmen</p>
                                 </a>
                             </li>
-                            @if (
-                                Auth::user()->guru(Auth::user()->id_card)->mapel->nama_mapel == "Pendidikan Agama dan Budi Pekerti" ||
-                                Auth::user()->guru(Auth::user()->id_card)->mapel->nama_mapel == "Pendidikan Pancasila dan Kewarganegaraan"
-                            )
-                                <li class="nav-item">
-                                    <a href="{{ route('sikap.index') }}" class="nav-link" id="SikapGuru">
-                                        <i class="fas fa-file-alt nav-icon"></i>
-                                        <p>Entry Nilai Sikap</p>
-                                    </a>
-                                </li>
-                            @else
-                            @endif
                             <li class="nav-item">
                                 <a href="{{ route('rapot.index') }}" class="nav-link" id="RapotGuru">
                                     <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Entry Nilai Rapot</p>
+                                    <p>Entry Capaian Rapor</p>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('nilai.index') }}" class="nav-link" id="DesGuru">
-                                    <i class="fas fa-file-alt nav-icon"></i>
-                                    <p>Deskripsi Predikat</p>
+                                <a href="{{ route('nilai.ekskul.index') }}" class="nav-link" id="EkskulGuru">
+                                    <i class="fas fa-futbol nav-icon"></i>
+                                    <p>Entry Nilai Ekstrakurikuler</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('cbt.index') }}" class="nav-link" id="CbtGuru">
+                                    <i class="fas fa-laptop-code nav-icon"></i>
+                                    <p>Ujian Online (CBT)</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    @if(Auth::user()->guru(Auth::user()->id_card) && Auth::user()->guru(Auth::user()->id_card)->is_bk == 1)
+                    <li class="nav-item has-treeview" id="liModulBk">
+                        <a href="#" class="nav-link" id="ModulBk">
+                            <i class="nav-icon fas fa-user-shield"></i>
+                            <p>
+                                Modul BK
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview ml-4">
+                            <li class="nav-item">
+                                <a href="{{ route('pelanggaran.index') }}" class="nav-link" id="BukuKasus">
+                                    <i class="fas fa-book-dead nav-icon"></i>
+                                    <p>Pelanggaran Siswa</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('konseling.index') }}" class="nav-link" id="BukuKonseling">
+                                    <i class="fas fa-hands-helping nav-icon"></i>
+                                    <p>Catatan Konseling</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    @endif
+                    <li class="nav-item has-treeview" id="liElearning">
+                        <a href="#" class="nav-link" id="ElearningMenu">
+                            <i class="nav-icon fas fa-graduation-cap"></i>
+                            <p>
+                                E-Learning
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview ml-4">
+                            <li class="nav-item">
+                                <a href="{{ route('elearning.materi.index') }}" class="nav-link" id="MateriMenu">
+                                    <i class="fas fa-book nav-icon"></i>
+                                    <p>Materi Pembelajaran</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('elearning.tugas.index') }}" class="nav-link" id="TugasMenu">
+                                    <i class="fas fa-tasks nav-icon"></i>
+                                    <p>Tugas & Penilaian</p>
                                 </a>
                             </li>
                         </ul>
@@ -247,28 +343,63 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('siswa.kartu') }}" class="nav-link" id="KartuPelajar">
+                            <i class="fas fa-id-card nav-icon"></i>
+                            <p>Kartu Pelajar & QR</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('jadwal.siswa') }}" class="nav-link" id="JadwalSiswa">
                             <i class="fas fa-calendar-alt nav-icon"></i>
                             <p>Jadwal</p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('ulangan.siswa') }}" class="nav-link" id="UlanganSiswa">
-                            <i class="fas fa-file-alt nav-icon"></i>
-                            <p>Ulangan</p>
+                        <a href="{{ route('ujian.index') }}" class="nav-link" id="CbtSiswa">
+                            <i class="fas fa-edit nav-icon"></i>
+                            <p>Ujian Online (CBT)</p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('sikap.siswa') }}" class="nav-link" id="SikapSiswa">
+                        <a href="{{ route('ulangan.siswa') }}" class="nav-link" id="UlanganSiswa">
                             <i class="fas fa-file-alt nav-icon"></i>
-                            <p>Sikap</p>
+                            <p>Hasil Asesmen</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('rapot.siswa') }}" class="nav-link" id="RapotSiswa">
                             <i class="fas fa-file-alt nav-icon"></i>
-                            <p>Rapot</p>
+                            <p>Rapor</p>
                         </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('izin.index') }}" class="nav-link" id="IzinSiswaMenu">
+                            <i class="fas fa-envelope-open-text nav-icon"></i>
+                            <p>Izin Mandiri</p>
+                        </a>
+                    </li>
+                    <li class="nav-item has-treeview" id="liElearning">
+                        <a href="#" class="nav-link" id="ElearningMenu">
+                            <i class="nav-icon fas fa-graduation-cap"></i>
+                            <p>
+                                E-Learning
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview ml-4">
+                            <li class="nav-item">
+                                <a href="{{ route('siswa.materi') }}" class="nav-link" id="MateriMenu">
+                                    <i class="fas fa-book nav-icon"></i>
+                                    <p>Materi Pembelajaran</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('siswa.tugas') }}" class="nav-link" id="TugasMenu">
+                                    <i class="fas fa-tasks nav-icon"></i>
+                                    <p>Tugas & PR</p>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                 @else
                     <li class="nav-item has-treeview">

@@ -12,7 +12,10 @@ class SiswaExport implements FromCollection
      */
     public function collection()
     {
-        $siswa = Siswa::join('kelas', 'kelas.id', '=', 'siswa.kelas_id')->select('siswa.nama_siswa', 'siswa.no_induk', 'siswa.jk', 'kelas.nama_kelas')->get();
+        $siswa = Siswa::leftJoin('kelas', 'kelas.id', '=', 'siswa.kelas_id')
+            ->leftJoin('tapel', 'tapel.id', '=', 'siswa.tapel_id')
+            ->select('siswa.nama_siswa', 'siswa.no_induk', 'siswa.jk', 'kelas.nama_kelas', 'tapel.tahun_pelajaran', 'tapel.semester')
+            ->get();
         return $siswa;
     }
 }

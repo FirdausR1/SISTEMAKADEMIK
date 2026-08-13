@@ -70,11 +70,11 @@
                         <tr>
                             <th class="ctr">No.</th>
                             <th>Mata Pelajaran</th>
-                            <th class="ctr">ULHA 1</th>
-                            <th class="ctr">ULHA 2</th>
-                            <th class="ctr">UTS</th>
-                            <th class="ctr">ULHA 3</th>
-                            <th class="ctr">UAS</th>
+                            <th class="ctr">Formatif 1</th>
+                            <th class="ctr">Formatif 2</th>
+                            <th class="ctr">Sumatif Tengah</th>
+                            <th class="ctr">Formatif 3</th>
+                            <th class="ctr">Sumatif Akhir</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -86,12 +86,13 @@
                                     @php
                                         $array = array('mapel' => $val, 'siswa' => $siswa->id);
                                         $jsonData = json_encode($array);
+                                        $ulangan = $data->cekUlangan($jsonData);
                                     @endphp
-                                    <td class="ctr">{{ $data->cekUlangan($jsonData)['ulha_1'] }}</td>
-                                    <td class="ctr">{{ $data->cekUlangan($jsonData)['ulha_2'] }}</td>
-                                    <td class="ctr">{{ $data->cekUlangan($jsonData)['uts'] }}</td>
-                                    <td class="ctr">{{ $data->cekUlangan($jsonData)['ulha_3'] }}</td>
-                                    <td class="ctr">{{ $data->cekUlangan($jsonData)['uas'] }}</td>
+                                    <td class="ctr">{{ $ulangan['ulha_1'] ?? '-' }}</td>
+                                    <td class="ctr">{{ $ulangan['ulha_2'] ?? '-' }}</td>
+                                    <td class="ctr">{{ $ulangan['uts'] ?? '-' }}</td>
+                                    <td class="ctr">{{ $ulangan['ulha_3'] ?? '-' }}</td>
+                                    <td class="ctr">{{ $ulangan['uas'] ?? '-' }}</td>
                                 </tr>
                             @endforeach
                     </tbody>

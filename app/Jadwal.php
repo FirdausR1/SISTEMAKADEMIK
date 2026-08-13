@@ -95,4 +95,9 @@ class Jadwal extends Model
   }
 
   protected $table = 'jadwal';
+
+    public function tapel()
+    {
+        return $this->belongsTo('App\Tapel');
+    }
 }

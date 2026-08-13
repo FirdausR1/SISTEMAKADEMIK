@@ -56,6 +56,7 @@ class MapelController extends Controller
                 'nama_mapel' => $request->nama_mapel,
                 'paket_id' => $request->paket_id,
                 'kelompok' => $request->kelompok,
+                'capaian_pembelajaran' => $request->capaian_pembelajaran,
             ]
         );
 

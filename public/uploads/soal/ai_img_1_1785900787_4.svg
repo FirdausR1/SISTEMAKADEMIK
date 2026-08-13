@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260" viewBox="0 0 600 260">
+            <defs>
+                <linearGradient id="aiBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4338ca"/>
+                    <stop offset="100%" stop-color="#3b82f6"/>
+                </linearGradient>
+                <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.25"/>
+                </filter>
+            </defs>
+            <rect width="600" height="260" rx="14" fill="url(#aiBg)"/>
+            <rect x="15" y="15" width="570" height="230" rx="10" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <circle cx="80" cy="130" r="45" fill="#ffffff" fill-opacity="0.2"/>
+            <text x="80" y="142" font-family="Arial, sans-serif" font-size="36" text-anchor="middle" fill="#ffffff">📊</text>
+            <text x="145" y="75" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">AI GENERATED DIAGRAM (ILUSTRASI EDUKASI)</text>
+            <text x="145" y="105" font-family="Arial, sans-serif" font-size="15" fill="#f8f9fc">Mata Pelajaran: Bahasa Indonesia</text>
+            <text x="145" y="132" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#f6c23e">Topik: sejarah diponegoro</text>
+            <g transform="translate(145, 155)" filter="url(#dropShadow)">
+                <rect x="0" y="0" width="410" height="55" rx="8" fill="#ffffff"/>
+                <text x="205" y="32" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#3b82f6">🎨 Ilustrasi Edukasi — Visual Learning Media</text>
+            </g>
+        </svg>

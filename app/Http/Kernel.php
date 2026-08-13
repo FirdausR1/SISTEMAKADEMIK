@@ -65,6 +65,7 @@ class Kernel extends HttpKernel
         'trash' => \App\Http\Middleware\Trash::class,
         'guru' => \App\Http\Middleware\Guru::class,
         'siswa' => \App\Http\Middleware\Siswa::class,
+        'cbt_pengelola' => \App\Http\Middleware\PengelolaCbt::class,
     ];
 
     /**

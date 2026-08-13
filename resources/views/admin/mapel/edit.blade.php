@@ -45,21 +45,17 @@
                     <label for="kelompok">Kelompok</label>
                     <select id="kelompok" name="kelompok" class="select2bs4 form-control @error('kelompok') is-invalid @enderror">
                         <option value="">-- Pilih Kelompok Mapel --</option>
-                        <option value="A"
-                            @if ($mapel->kelompok == 'A')
-                                selected
-                            @endif
-                        >Pelajaran Umum</option>
-                        <option value="B"
-                            @if ($mapel->kelompok == 'B')
-                                selected
-                            @endif
-                        >Pelajaran Khusus</option>
-                        <option value="C"
-                            @if ($mapel->kelompok == 'C')
-                                selected
-                            @endif
-                        >Pelajaran Keahlian</option>
+                        <optgroup label="Kurikulum Nasional (Umum)">
+                            <option value="A" @if($mapel->kelompok == 'A') selected @endif>Kelompok A (Wajib/Nasional)</option>
+                            <option value="B" @if($mapel->kelompok == 'B') selected @endif>Kelompok B (Wajib/Kewilayahan)</option>
+                            <option value="C" @if($mapel->kelompok == 'C') selected @endif>Kelompok C (Peminatan/Lintas Minat)</option>
+                            <option value="Mulok" @if($mapel->kelompok == 'Mulok') selected @endif>Muatan Lokal</option>
+                        </optgroup>
+                        <optgroup label="Khusus SMK (Kejuruan)">
+                            <option value="C1" @if($mapel->kelompok == 'C1') selected @endif>Dasar Bidang Keahlian (C1)</option>
+                            <option value="C2" @if($mapel->kelompok == 'C2') selected @endif>Dasar Program Keahlian (C2)</option>
+                            <option value="C3" @if($mapel->kelompok == 'C3') selected @endif>Paket Keahlian (C3)</option>
+                        </optgroup>
                     </select>
                 </div>
             </div>

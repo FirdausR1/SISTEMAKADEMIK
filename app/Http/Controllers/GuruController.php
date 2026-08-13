@@ -10,9 +10,11 @@ use App\Jadwal;
 use App\Absen;
 use App\Kehadiran;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Exports\GuruExport;
+use App\Exports\TemplateGuruExport;
 use App\Imports\GuruImport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
@@ -55,7 +57,10 @@ class GuruController extends Controller
             'nama_guru' => 'required',
             'mapel_id' => 'required',
             'kode' => 'required|string|unique:guru|min:2|max:3',
-            'jk' => 'required'
+            'jk' => 'required',
+            'is_bk' => 'nullable|boolean',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         if ($request->foto) {
@@ -78,17 +83,26 @@ class GuruController extends Controller
             'mapel_id' => $request->mapel_id,
             'kode' => $request->kode,
             'jk' => $request->jk,
+            'is_bk' => $request->is_bk ? 1 : 0,
             'telp' => $request->telp,
             'tmp_lahir' => $request->tmp_lahir,
             'tgl_lahir' => $request->tgl_lahir,
             'foto' => $nameFoto
         ]);
 
+        User::create([
+            'name' => $request->nama_guru,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => 'Guru',
+            'id_card' => $request->id_card,
+        ]);
+
         Nilai::create([
             'guru_id' => $guru->id
         ]);
 
-        return redirect()->back()->with('success', 'Berhasil menambahkan data guru baru!');
+        return redirect()->back()->with('success', 'Berhasil menambahkan data guru baru dan user guru!');
     }
 
     /**
@@ -131,6 +145,7 @@ class GuruController extends Controller
             'nama_guru' => 'required',
             'mapel_id' => 'required',
             'jk' => 'required',
+            'is_bk' => 'nullable|boolean',
         ]);
 
         $guru = Guru::findorfail($id);
@@ -146,6 +161,7 @@ class GuruController extends Controller
             'nama_guru' => $request->nama_guru,
             'mapel_id' => $request->mapel_id,
             'jk' => $request->jk,
+            'is_bk' => $request->is_bk ? 1 : 0,
             'telp' => $request->telp,
             'tmp_lahir' => $request->tmp_lahir,
             'tgl_lahir' => $request->tgl_lahir
@@ -254,80 +270,69 @@ class GuruController extends Controller
 
     public function absen()
     {
-        $absen = Absen::where('tanggal', date('Y-m-d'))->get();
-        $kehadiran = Kehadiran::limit(4)->get();
-        return view('guru.absen', compact('absen', 'kehadiran'));
+        $guru = Guru::where('id_card', Auth::user()->id_card)->first();
+        if (!$guru) {
+            return redirect()->back()->with('error', 'Data guru tidak ditemukan');
+        }
+
+        // Cari hari ini (1=Senin, 2=Selasa, dst. w in PHP: 0=Minggu, 1=Senin. We map to hari_id)
+        $hariMap = ['0' => '7', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6'];
+        $w = date('w');
+        $hari_id = $hariMap[$w];
+
+        $jadwalHariIni = Jadwal::with(['kelas', 'mapel'])
+            ->where('guru_id', $guru->id)
+            ->where('hari_id', $hari_id)
+            ->orderBy('jam_mulai', 'asc')
+            ->get();
+            
+        $absenMengajar = \App\AbsenMengajar::where('guru_id', $guru->id)
+            ->where('tanggal', date('Y-m-d'))
+            ->get()
+            ->keyBy('jadwal_id');
+
+        return view('guru.absen', compact('jadwalHariIni', 'absenMengajar'));
     }
 
     public function simpan(Request $request)
     {
         $this->validate($request, [
-            'id_card' => 'required',
-            'kehadiran_id' => 'required'
+            'jadwal_id' => 'required',
+            'tanda_tangan' => 'required'
         ]);
-        $cekGuru = Guru::where('id_card', $request->id_card)->count();
-        if ($cekGuru >= 1) {
-            $guru = Guru::where('id_card', $request->id_card)->first();
-            if ($guru->id_card == Auth::user()->id_card) {
-                $cekAbsen = Absen::where('guru_id', $guru->id)->where('tanggal', date('Y-m-d'))->count();
-                if ($cekAbsen == 0) {
-                    if (date('w') != '0' && date('w') != '6') {
-                        if (date('H:i:s') >= '06:00:00') {
-                            if (date('H:i:s') >= '09:00:00') {
-                                if (date('H:i:s') >= '16:15:00') {
-                                    Absen::create([
-                                        'tanggal' => date('Y-m-d'),
-                                        'guru_id' => $guru->id,
-                                        'kehadiran_id' => '6',
-                                    ]);
-                                    return redirect()->back()->with('info', 'Maaf sekarang sudah waktunya pulang!');
-                                } else {
-                                    if ($request->kehadiran_id == '1') {
-                                        $terlambat = date('H') - 9 . ' Jam ' . date('i') . ' Menit';
-                                        if (date('H') - 9 == 0) {
-                                            $terlambat = date('i') . ' Menit';
-                                        }
-                                        Absen::create([
-                                            'tanggal' => date('Y-m-d'),
-                                            'guru_id' => $guru->id,
-                                            'kehadiran_id' => '5',
-                                        ]);
-                                        return redirect()->back()->with('warning', 'Maaf anda terlambat ' . $terlambat . '!');
-                                    } else {
-                                        Absen::create([
-                                            'tanggal' => date('Y-m-d'),
-                                            'guru_id' => $guru->id,
-                                            'kehadiran_id' => $request->kehadiran_id,
-                                        ]);
-                                        return redirect()->back()->with('success', 'Anda hari ini berhasil absen!');
-                                    }
-                                }
-                            } else {
-                                Absen::create([
-                                    'tanggal' => date('Y-m-d'),
-                                    'guru_id' => $guru->id,
-                                    'kehadiran_id' => $request->kehadiran_id,
-                                ]);
-                                return redirect()->back()->with('success', 'Anda hari ini berhasil absen tepat waktu!');
-                            }
-                        } else {
-                            return redirect()->back()->with('info', 'Maaf absensi di mulai jam 6 pagi!');
-                        }
-                    } else {
-                        $namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
-                        $d = date('w');
-                        $hari = $namaHari[$d];
-                        return redirect()->back()->with('info', 'Maaf sekolah hari ' . $hari . ' libur!');
-                    }
-                } else {
-                    return redirect()->back()->with('warning', 'Maaf absensi tidak bisa dilakukan 2x!');
-                }
-            } else {
-                return redirect()->back()->with('error', 'Maaf id card ini bukan milik anda!');
-            }
-        } else {
-            return redirect()->back()->with('error', 'Maaf id card ini tidak terdaftar!');
+
+        $guru = Guru::where('id_card', Auth::user()->id_card)->first();
+        if (!$guru) {
+            return redirect()->back()->with('error', 'Akses ditolak!');
         }
+
+        $jadwal = Jadwal::findOrFail($request->jadwal_id);
+        
+        // Cek apakah jadwal ini milik guru tersebut
+        if ($jadwal->guru_id != $guru->id) {
+            return redirect()->back()->with('error', 'Jadwal tidak valid!');
+        }
+
+        $cekAbsen = \App\AbsenMengajar::where('guru_id', $guru->id)
+            ->where('jadwal_id', $jadwal->id)
+            ->where('tanggal', date('Y-m-d'))
+            ->count();
+
+        if ($cekAbsen > 0) {
+            return redirect()->back()->with('warning', 'Anda sudah melakukan absensi mengajar untuk jadwal ini hari ini.');
+        }
+
+        \App\AbsenMengajar::create([
+            'jadwal_id' => $jadwal->id,
+            'guru_id' => $guru->id,
+            'tanggal' => date('Y-m-d'),
+            'jam_masuk' => date('H:i:s'),
+            'materi' => $request->materi ?? '-',
+            'tanda_tangan' => $request->tanda_tangan,
+            'tapel_id' => $jadwal->tapel_id
+        ]);
+
+        return redirect()->back()->with('success', 'Tanda tangan kehadiran mengajar berhasil disimpan!');
     }
 
     public function absensi()
@@ -340,7 +345,7 @@ class GuruController extends Controller
     {
         $id = Crypt::decrypt($id);
         $guru = Guru::findorfail($id);
-        $absen = Absen::orderBy('tanggal', 'desc')->where('guru_id', $id)->get();
+        $absen = \App\AbsenMengajar::with('jadwal.kelas', 'jadwal.mapel')->orderBy('tanggal', 'desc')->orderBy('jam_masuk', 'desc')->where('guru_id', $id)->get();
         return view('admin.guru.kehadiran', compact('guru', 'absen'));
     }
 
@@ -358,7 +363,12 @@ class GuruController extends Controller
         $nama_file = rand() . $file->getClientOriginalName();
         $file->move('file_guru', $nama_file);
         Excel::import(new GuruImport, public_path('/file_guru/' . $nama_file));
-        return redirect()->back()->with('success', 'Data Guru Berhasil Diimport!');
+        return redirect()->back()->with('success', 'Data Guru & Akun User Login Berhasil Diimport!');
+    }
+
+    public function download_template()
+    {
+        return Excel::download(new TemplateGuruExport, 'template_import_guru.xlsx');
     }
 
     public function deleteAll()

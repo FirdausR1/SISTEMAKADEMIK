@@ -71,6 +71,13 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label for="is_bk">Jadikan Guru BK?</label>
+                    <select id="is_bk" name="is_bk" class="form-control">
+                        <option value="0" {{ $guru->is_bk == 0 ? 'selected' : '' }}>Bukan Guru BK</option>
+                        <option value="1" {{ $guru->is_bk == 1 ? 'selected' : '' }}>Ya, Guru BK</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="tgl_lahir">Tanggal Lahir</label>
                     <input type="date" id="tgl_lahir" name="tgl_lahir" value="{{ $guru->tgl_lahir }}" class="form-control @error('tgl_lahir') is-invalid @enderror">
                 </div>

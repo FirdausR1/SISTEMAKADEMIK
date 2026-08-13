@@ -8,13 +8,14 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^7.2",
+        "php": "^7.2 || ^8.0",
         "barryvdh/laravel-dompdf": "^0.8.5",
         "fideloper/proxy": "^4.0",
         "jakub-onderka/php-console-color": "^0.2.0",
         "laravel/framework": "^6.2",
         "laravel/tinker": "^2.0",
         "maatwebsite/excel": "^3.1",
+        "simplesoftwareio/simple-qrcode": "^4.2",
         "uxweb/sweet-alert": "^2.0",
         "yoeunes/toastr": "^1.2"
     },
@@ -53,6 +54,7 @@
     "prefer-stable": true,
     "scripts": {
         "post-autoload-dump": [
+            "@php scripts/patch-laravel-php81.php",
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],

@@ -51,6 +51,8 @@
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
     <link rel="shrotcut icon" href="{{ asset('img/favicon.ico') }}">
     <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.css">
+    <!-- Custom Modern Theme -->
+    <link rel="stylesheet" href="{{ asset('dist/css/custom-modern.css') }}">
     <style>
         .ctr {
             text-align: center !important;
@@ -97,10 +99,10 @@
                 margin-top: 175px !important;
             }
         }
+
     </style>
 </head>
-<!-- sidebar-collapse -->
-<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed sidebar-open">
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
 <div class="wrapper">
 
     @include('template_backend.navbar')

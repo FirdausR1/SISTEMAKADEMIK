@@ -4,6 +4,20 @@
   <li class="breadcrumb-item active">Admin</li>
   <li class="breadcrumb-item active">Dashboard</li>
 @endsection
+
+@php
+    $chartColors = [
+        1 => '#d4c148',
+        2 => '#ba6906',
+        3 => '#ff990a',
+        4 => '#00a352',
+        5 => '#0b2e75',
+        6 => '#2cabe6',
+        7 => '#999999',
+        8 => '#7980f7',
+    ];
+@endphp
+
 @section('content')
     <div class="col-lg-4 col-6">
         <div class="small-box bg-info">
@@ -24,7 +38,7 @@
                 <p>Guru</p>
             </div>
             <div class="icon">
-                <i class="fas fa-id-card nav-icon"></i>
+                <i class="fas fa-user-tie nav-icon"></i>
             </div>
             <a href="{{ route('guru.index') }}" style="color: #FFFFFF !important;" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
         </div>
@@ -36,7 +50,7 @@
                 <p>Siswa</p>
             </div>
             <div class="icon">
-                <i class="fas fa-id-card nav-icon"></i>
+                <i class="fas fa-user-graduate nav-icon"></i>
             </div>
             <a href="{{ route('siswa.index') }}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
         </div>
@@ -57,7 +71,7 @@
         <div class="small-box bg-primary">
             <div class="inner">
                 <h3>{{ $mapel }}</h3>
-                <p>Mapel</p>
+                <p>Mata Pelajaran</p>
             </div>
             <div class="icon">
                 <i class="fas fa-book nav-icon"></i>
@@ -69,7 +83,7 @@
         <div class="small-box bg-secondary">
             <div class="inner">
                 <h3>{{ $user }}</h3>
-                <p>User Registrations</p>
+                <p>User</p>
             </div>
             <div class="icon">
                 <i class="fas fa-user-plus nav-icon"></i>
@@ -79,17 +93,16 @@
     </div>
     <div class="col-lg-6">
         <div class="card">
-            <div class="card-body">
-                <div class="d-flex">
-                    <p class="d-flex flex-column">
-                        <span class="text-bold text-lg">DataGuru</span>
-                    </p>
-                    <p class="ml-auto d-flex flex-column text-right">
-                        <span class="text-success">
-                            <i class="fas fa-arrow-up"></i> {{ $guru }}
-                        </span>
-                    </p>
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user-tie mr-1"></i>
+                    Data Guru
+                </h3>
+                <div class="card-tools">
+                    <span class="badge badge-success">{{ $guru }} Guru</span>
                 </div>
+            </div>
+            <div class="card-body">
                 <div class="position-relative mb-4">
                     <div class="row">
                         <div class="col-md-8">
@@ -99,8 +112,8 @@
                         </div>
                         <div class="col-md-4">
                             <ul class="chart-legend clearfix">
-                                <li><i class="far fa-circle text-primary"></i> Laki-laki</li>
-                                <li><i class="far fa-circle text-danger"></i> Perempuan</li>
+                                <li><i class="far fa-circle text-primary"></i> Laki-laki ({{ $gurulk }})</li>
+                                <li><i class="far fa-circle text-danger"></i> Perempuan ({{ $gurupr }})</li>
                             </ul>
                         </div>
                     </div>
@@ -110,17 +123,16 @@
     </div>
     <div class="col-lg-6">
         <div class="card">
-            <div class="card-body">
-                <div class="d-flex">
-                    <p class="d-flex flex-column">
-                        <span class="text-bold text-lg">Data Siswa</span>
-                    </p>
-                    <p class="ml-auto d-flex flex-column text-right">
-                        <span class="text-success">
-                            <i class="fas fa-arrow-up"></i> {{ $siswa }}
-                        </span>
-                    </p>
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user-graduate mr-1"></i>
+                    Data Siswa
+                </h3>
+                <div class="card-tools">
+                    <span class="badge badge-success">{{ $siswa }} Siswa</span>
                 </div>
+            </div>
+            <div class="card-body">
                 <div class="position-relative mb-4">
                     <div class="row">
                         <div class="col-md-8">
@@ -130,8 +142,8 @@
                         </div>
                         <div class="col-md-4">
                             <ul class="chart-legend clearfix">
-                                <li><i class="far fa-circle text-primary"></i> Laki-laki</li>
-                                <li><i class="far fa-circle text-danger"></i> Perempuan</li>
+                                <li><i class="far fa-circle text-primary"></i> Laki-laki ({{ $siswalk }})</li>
+                                <li><i class="far fa-circle text-danger"></i> Perempuan ({{ $siswapr }})</li>
                             </ul>
                         </div>
                     </div>
@@ -141,17 +153,16 @@
     </div>
     <div class="col-lg-12">
         <div class="card">
-            <div class="card-body">
-                <div class="d-flex">
-                    <p class="d-flex flex-column">
-                        <span class="text-bold text-lg">Kelas / Paket Keahlian </span>
-                    </p>
-                    <p class="ml-auto d-flex flex-column text-right">
-                        <span class="text-success">
-                            <i class="fas fa-arrow-up"></i> {{ $kelas }}
-                        </span>
-                    </p>
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-home mr-1"></i>
+                    Kelas / Paket Keahlian
+                </h3>
+                <div class="card-tools">
+                    <span class="badge badge-success">{{ $kelas }} Kelas</span>
                 </div>
+            </div>
+            <div class="card-body">
                 <div class="position-relative mb-4">
                     <div class="row">
                         <div class="col-md-8">
@@ -161,14 +172,9 @@
                         </div>
                         <div class="col-md-4">
                             <ul class="chart-legend clearfix">
-                                <li><i class="far fa-circle" style="color: #d4c148"></i> Bisnis kontruksi dan Properti</li>
-                                <li><i class="far fa-circle" style="color: #ba6906"></i> Desain Permodelan dan Informasi Bangunan</li>
-                                <li><i class="far fa-circle" style="color: #ff990a"></i> Elektronika Industri</li>
-                                <li><i class="far fa-circle" style="color: #00a352"></i> Otomasi Industri</li>
-                                <li><i class="far fa-circle" style="color: #2cabe6"></i> Teknik dan Bisnis Sepeda Motor</li>
-                                <li><i class="far fa-circle" style="color: #999999"></i> Rekayasa Perangkat Lunak</li>
-                                <li><i class="far fa-circle" style="color: #0b2e75"></i> Teknik Pemesinan</li>
-                                <li><i class="far fa-circle" style="color: #7980f7"></i> Teknik Pengelasan</li>
+                                @foreach ($paket as $p)
+                                    <li><i class="far fa-circle" style="color: {{ $chartColors[$p->id] ?? '#6c757d' }}"></i> {{ $p->ket }} ({{ $paketCounts[$p->id] ?? 0 }})</li>
+                                @endforeach
                             </ul>
                         </div>
                     </div>
@@ -182,86 +188,57 @@
         $(document).ready(function () {
             'use strict'
 
-            var pieChartCanvasGuru = $('#pieChartGuru').get(0).getContext('2d')
-            var pieDataGuru        = {
-                labels: [
-                    'Laki-laki', 
-                    'Perempuan',
-                ],
-                datasets: [
-                    {
-                    data: [{{ $gurulk }}, {{ $gurupr }}],
-                    backgroundColor : ['#007BFF', '#DC3545'],
-                    }
-                ]
-            }
-            var pieOptions     = {
+            var pieOptions = {
                 legend: {
                     display: false
                 }
             }
-            var pieChart = new Chart(pieChartCanvasGuru, {
+
+            new Chart($('#pieChartGuru').get(0).getContext('2d'), {
                 type: 'doughnut',
-                data: pieDataGuru,
-                options: pieOptions      
+                data: {
+                    labels: ['Laki-laki', 'Perempuan'],
+                    datasets: [{
+                        data: [{{ $gurulk }}, {{ $gurupr }}],
+                        backgroundColor: ['#007BFF', '#DC3545']
+                    }]
+                },
+                options: pieOptions
             })
 
-            var pieChartCanvasSiswa = $('#pieChartSiswa').get(0).getContext('2d')
-            var pieDataSiswa        = {
-                labels: [
-                    'Laki-laki', 
-                    'Perempuan',
-                ],
-                datasets: [
-                    {
-                    data: [{{ $siswalk }}, {{ $siswapr }}],
-                    backgroundColor : ['#007BFF', '#DC3545'],
-                    }
-                ]
-            }
-            var pieOptions     = {
-                legend: {
-                    display: false
-                }
-            }
-            var pieChart = new Chart(pieChartCanvasSiswa, {
+            new Chart($('#pieChartSiswa').get(0).getContext('2d'), {
                 type: 'doughnut',
-                data: pieDataSiswa,
-                options: pieOptions      
+                data: {
+                    labels: ['Laki-laki', 'Perempuan'],
+                    datasets: [{
+                        data: [{{ $siswalk }}, {{ $siswapr }}],
+                        backgroundColor: ['#007BFF', '#DC3545']
+                    }]
+                },
+                options: pieOptions
             })
 
-            
-            var pieChartCanvasPaket = $('#pieChartPaket').get(0).getContext('2d')
-            var pieDataPaket        = {
-                labels: [
-                    'Bisnis kontruksi dan Properti',
-                    'Desain Permodelan dan Informasi Bangunan',
-                    'Elektronika Industri',
-                    'Otomasi Industri',
-                    'Teknik dan Bisnis Sepeda Motor',
-                    'Rekayasa Perangkat Lunak',
-                    'Teknik Pemesinan',
-                    'Teknik Pengelasan',
-                ],
-                datasets: [
-                    {
-                    data: [{{ $bkp }}, {{ $dpib }}, {{ $ei }}, {{ $oi }}, {{ $tbsm }}, {{ $rpl }}, {{ $tpm }}, {{ $las }}],
-                    backgroundColor : ['#d4c148', '#ba6906', '#ff990a', '#00a352', '#2cabe6', '#999999', '#0b2e75', '#7980f7'],
-                    }
-                ]
-            }
-            var pieOptions     = {
-                legend: {
-                    display: false
-                }
-            }
-            var pieChart = new Chart(pieChartCanvasPaket, {
+            var paketLabels = @json($paket->pluck('ket')->values());
+            var paketData   = @json($paket->map(function ($p) use ($paketCounts) {
+                return $paketCounts[$p->id] ?? 0;
+            })->values());
+            var paketColors = @json($paket->map(function ($p) use ($chartColors) {
+                return $chartColors[$p->id] ?? '#6c757d';
+            })->values());
+
+            new Chart($('#pieChartPaket').get(0).getContext('2d'), {
                 type: 'doughnut',
-                data: pieDataPaket,
-                options: pieOptions      
+                data: {
+                    labels: paketLabels,
+                    datasets: [{
+                        data: paketData,
+                        backgroundColor: paketColors
+                    }]
+                },
+                options: pieOptions
             })
         })
-        
+
         $("#Dashboard").addClass("active");
         $("#liDashboard").addClass("menu-open");
         $("#AdminHome").addClass("active");

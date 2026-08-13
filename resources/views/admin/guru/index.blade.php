@@ -25,31 +25,41 @@
 				<form method="post" action="{{ route('guru.import_excel') }}" enctype="multipart/form-data">
 					<div class="modal-content">
 						<div class="modal-header">
-							<h5 class="modal-title" id="exampleModalLabel">Import Excel</h5>
+							<h5 class="modal-title font-weight-bold" id="exampleModalLabel">Import Data Guru Masal</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 						</div>
 						<div class="modal-body">
 							@csrf
-                            <div class="card card-outline card-primary">
-                                <div class="card-header">
-                                    <h5 class="modal-title">Petunjuk :</h5>
+                            <div class="alert alert-info py-2" style="font-size: 13px;">
+                                <i class="fas fa-info-circle mr-1"></i> Mengimport data guru sekaligus membuatkan akun login User Guru secara otomatis!
+                            </div>
+                            <div class="text-center mb-3">
+                                <a href="{{ route('guru.download_template') }}" class="btn btn-success btn-block font-weight-bold">
+                                    <i class="fas fa-download mr-1"></i> Download Format Template Excel Guru (.csv)
+                                </a>
+                            </div>
+                            <div class="card card-outline card-primary mb-3">
+                                <div class="card-header py-2">
+                                    <h6 class="modal-title font-weight-bold" style="font-size: 14px;">Urutan Kolom File Excel / CSV:</h6>
                                 </div>
-                                <div class="card-body">
-                                    <ul>
-                                        <li>rows 1 = nama guru</li>
-                                        <li>rows 2 = nip guru</li>
-                                        <li>rows 3 = jenis kelamin</li>
-                                        <li>rows 4 = mata pelajaran</li>
-                                    </ul>
+                                <div class="card-body p-2" style="font-size: 13px;">
+                                    <ol class="pl-3 mb-0">
+                                        <li>Kolom 1: <strong>Nama Guru</strong></li>
+                                        <li>Kolom 2: <strong>NIP Guru</strong> (Akan jadi Password Login default)</li>
+                                        <li>Kolom 3: <strong>Jenis Kelamin</strong> (L/P)</li>
+                                        <li>Kolom 4: <strong>Mata Pelajaran</strong> (Contoh: Matematika)</li>
+                                        <li>Kolom 5: <strong>Email</strong> (Opsional, jika kosong otomatis [nip/id_card]@guru.com)</li>
+                                    </ol>
                                 </div>
                             </div>
-							<label>Pilih file excel</label>
+							<label class="font-weight-bold">Pilih File Excel (.xlsx, .xls, .csv)</label>
 							<div class="form-group">
-								<input type="file" name="file" required="required">
+								<input type="file" name="file" class="form-control-file border p-1 rounded" required="required">
 							</div>
 						</div>
-						<div class="modal-footer">
-							<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-							<button type="submit" class="btn btn-primary">Import</button>
+						<div class="modal-footer justify-content-between">
+							<button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+							<button type="submit" class="btn btn-primary font-weight-bold"><i class="fas fa-upload mr-1"></i> Import Data Sekarang</button>
 						</div>
 					</div>
 				</form>
@@ -152,6 +162,14 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="is_bk">Jadikan Guru BK?</label>
+                        <select id="is_bk" name="is_bk" class="form-control">
+                            <option value="0">Bukan Guru BK</option>
+                            <option value="1">Ya, Guru BK</option>
+                        </select>
+                        <small class="text-muted">Guru BK akan mendapat Menu Akses khusus BK.</small>
+                    </div>
                     @php
                         $kode = $max+1;
                         if (strlen($kode) == 1) {
@@ -175,11 +193,23 @@
                         <input type="text" id="kode" name="kode" maxlength="3" onkeyup="this.value = this.value.toUpperCase()" class="form-control @error('kode') is-invalid @enderror">
                     </div>
                     <div class="form-group">
-                        <label for="foto">File input</label>
+                        <label for="email">Email User</label>
+                        <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password User</label>
+                        <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirmation">Konfirmasi Password</label>
+                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-control @error('password') is-invalid @enderror" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="foto">Foto Guru (Opsional)</label>
                         <div class="input-group">
                             <div class="custom-file">
-                                <input type="file" name="foto" class="custom-file-input @error('foto') is-invalid @enderror" id="foto">
-                                <label class="custom-file-label" for="foto">Choose file</label>
+                                <input type="file" name="foto" class="custom-file-input @error('foto') is-invalid @enderror" id="foto" accept="image/*">
+                                <label class="custom-file-label" for="foto">Pilih File Foto</label>
                             </div>
                         </div>
                     </div>

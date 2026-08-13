@@ -1,9 +1,17 @@
 <!-- Navbar -->
-<nav class="main-header navbar navbar-expand navbar-white navbar-light" style="background-color: #0f4c81;">
+<nav class="main-header navbar navbar-expand navbar-dark">
 <!-- Left navbar links -->
     <ul class="navbar-nav">
         <li class="nav-item">
             <a class="nav-link" style="color: #fff;" data-widget="pushmenu" href="#"><i class="fas fa-bars"></i></a>
+        </li>
+    </ul>
+    <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+            @php $tapelAktif = App\Tapel::aktif(); @endphp
+            <span class="nav-link font-weight-bold" style="color: #fff;">
+                <i class="fas fa-calendar-alt"></i> &nbsp; TA: {{ $tapelAktif ? $tapelAktif->tahun_pelajaran . ' - ' . $tapelAktif->semester : 'Belum diatur' }}
+            </span>
         </li>
     </ul>
     <ul class="navbar-nav ml-auto">

@@ -62,6 +62,12 @@ class JadwalController extends Controller
         ]);
 
         $guru = Guru::findorfail($request->guru_id);
+        
+        $tapelAktif = \App\Tapel::aktif();
+        if (!$tapelAktif) {
+            return redirect()->back()->with('error', 'Silakan aktifkan Tahun Akademik terlebih dahulu!');
+        }
+
         Jadwal::updateOrCreate(
             [
                 'id' => $request->jadwal_id
@@ -74,6 +80,7 @@ class JadwalController extends Controller
                 'jam_mulai' => $request->jam_mulai,
                 'jam_selesai' => $request->jam_selesai,
                 'ruang_id' => $request->ruang_id,
+                'tapel_id' => $tapelAktif->id,
             ]
         );
 
