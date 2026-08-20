@@ -2,7 +2,7 @@
 
 ## Apa itu Sistem Informasi Akademik Sekolah?
 
-Web Sistem Informasi Akademik Sekolah yang dibuat oleh <a href="https://github.com/adhiariyadi"> Adhi Ariyadi </a>. **Sistem Informasi Akademik Sekolah adalah Website untuk para siswa dapat melihat jadwal pelajaran, dan nilai rapot dan para guru dapat menambahkan nilai siswa dengan muda melalui website.**
+Web Sistem Informasi Akademik Sekolah yang dibuat oleh <a href="https://github.com/FirdausR1"> firdausR1 </a>. **Sistem Informasi Akademik Sekolah adalah Website untuk para siswa dapat melihat jadwal pelajaran, dan nilai rapot dan para guru dapat menambahkan nilai siswa dengan muda melalui website.**
 
 ## Fitur apa saja yang tersedia di Sistem Informasi Akademik Sekolah?
 
@@ -20,7 +20,7 @@ Web Sistem Informasi Akademik Sekolah yang dibuat oleh <a href="https://github.c
 
 **Release date : 28 Apr 2020**
 
-> Sistem Informasi Akademik Sekolah merupakan project open source yang dibuat oleh Adhi Ariyadi. Kalian dapat download/fork/clone. Cukup beri stars di project ini agar memberiku semangat. Terima kasih!
+> Sistem Informasi Akademik Sekolah merupakan project open source yang dibuat oleh firdausR1. Kalian dapat download/fork/clone. Cukup beri stars di project ini agar memberiku semangat. Terima kasih!
 
 ---
 
@@ -38,7 +38,7 @@ Web Sistem Informasi Akademik Sekolah yang dibuat oleh <a href="https://github.c
 1. **Clone Repository**
 
 ```bash
-git clone https://github.com/adhiariyadi/Sistem-Informasi-Akademik-Sekolah-Laravel.git
+git clone https://github.com/FirdausR1/Sistem-Informasi-Akademik-Sekolah-Laravel.git
 cd Sistem-Informasi-Akademik-Sekolah-Laravel
 composer install
 cp .env.example .env
@@ -70,8 +70,7 @@ php artisan serve
 
 ## Author
 
-- Facebook : <a href="https://web.facebook.com/adhiariyadi.me/"> Adhi Ariyadi</a>
-- LinkedIn : <a href="https://www.linkedin.com/in/adhiariyadi/"> Adhi Ariyadi</a>
+- GitHub : <a href="https://github.com/FirdausR1"> firdausR1</a>
 
 ## Contributing
 
@@ -80,5 +79,5 @@ Jangan ragu untuk memeriksa halaman masalah jika Anda ingin berkontribusi. **Ber
 
 ## License
 
-- Copyright © 2020 Adhi Ariyadi.
+- Copyright © 2026 firdausR1.
 - **Sistem Informasi Akademik Sekolah is open-sourced software licensed under the MIT license.**

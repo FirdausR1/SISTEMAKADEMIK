@@ -210,6 +210,12 @@
                         </ul>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('rpp.generator') }}" class="nav-link" id="RppAdmin">
+                            <i class="fas fa-file-invoice nav-icon" style="color: #6366f1;"></i>
+                            <p>Generator RPP (AI)</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('sekolah.index') }}" class="nav-link" id="Pengaturan">
                             <i class="nav-icon fas fa-school"></i>
                             <p>Pengaturan Sekolah</p>
@@ -312,6 +318,12 @@
                         </ul>
                     </li>
                     @endif
+                    <li class="nav-item">
+                        <a href="{{ route('rpp.generator') }}" class="nav-link" id="RppGenerator">
+                            <i class="fas fa-file-invoice nav-icon" style="color: #6366f1;"></i>
+                            <p>Generator RPP (AI)</p>
+                        </a>
+                    </li>
                     <li class="nav-item has-treeview" id="liElearning">
                         <a href="#" class="nav-link" id="ElearningMenu">
                             <i class="nav-icon fas fa-graduation-cap"></i>

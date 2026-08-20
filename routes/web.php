@@ -60,6 +60,12 @@ Route::middleware(['auth'])->group(function () {
   Route::delete('/izin/{id}', 'IzinSiswaController@destroy')->name('izin.destroy');
   Route::get('/izin/{id}/print', 'IzinSiswaController@print')->name('izin.print');
 
+  // Generator RPP Routes (Guru & Pengelola)
+  Route::get('/guru/rpp-generator', 'RppController@index')->name('rpp.generator');
+  Route::post('/guru/rpp-generator/generate', 'RppController@generate')->name('rpp.generate');
+  Route::post('/guru/rpp-generator/export-pdf', 'RppController@exportPdf')->name('rpp.export-pdf');
+  Route::post('/guru/rpp-generator/export-word', 'RppController@exportWord')->name('rpp.export-word');
+
   // CBT Siswa Routes
   Route::middleware(['siswa'])->group(function () {
     Route::get('/jadwal/siswa', 'JadwalController@siswa')->name('jadwal.siswa');
