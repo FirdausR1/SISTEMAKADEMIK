@@ -15,7 +15,7 @@ class AddStatusToIzinSiswaTable extends Migration
     {
         Schema::table('izin_siswa', function (Blueprint $table) {
             $table->enum('status', ['Pending', 'Disetujui', 'Ditolak'])->default('Pending')->after('keterangan');
-            $table->unsignedBigInteger('approved_by')->nullable()->after('status');
+            $table->unsignedBigInteger('approved_by')->nullable();
         });
     }
 

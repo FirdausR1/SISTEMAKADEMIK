@@ -16,22 +16,22 @@ class AddMediaAndAnticheatColumns extends Migration
     {
         Schema::table('ujian', function (Blueprint $table) {
             $table->boolean('acak_soal')->default(false)->after('tipe');
-            $table->boolean('acak_opsi')->default(false)->after('acak_soal');
-            $table->boolean('tampil_nilai')->default(true)->after('acak_opsi');
+            $table->boolean('acak_opsi')->default(false);
+            $table->boolean('tampil_nilai')->default(true);
         });
 
         DB::statement("ALTER TABLE soal MODIFY COLUMN tipe VARCHAR(30) NOT NULL;");
 
         Schema::table('soal', function (Blueprint $table) {
             $table->string('audio')->nullable()->after('gambar');
-            $table->string('video')->nullable()->after('audio');
-            $table->text('pembahasan')->nullable()->after('video');
+            $table->string('video')->nullable();
+            $table->text('pembahasan')->nullable();
         });
 
         Schema::table('sesi_ujian', function (Blueprint $table) {
             $table->integer('jumlah_pelanggaran')->default(0)->after('status');
-            $table->boolean('is_terkunci')->default(false)->after('jumlah_pelanggaran');
-            $table->integer('soal_terakhir')->default(1)->after('is_terkunci');
+            $table->boolean('is_terkunci')->default(false);
+            $table->integer('soal_terakhir')->default(1);
         });
     }
 

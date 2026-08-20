@@ -15,9 +15,9 @@ class AddTimeColumnsToAbsensiSiswaTable extends Migration
     {
         Schema::table('absensi_siswa', function (Blueprint $table) {
             $table->time('jam_masuk')->nullable()->after('tanggal');
-            $table->time('jam_pulang')->nullable()->after('jam_masuk');
-            $table->enum('status_masuk', ['Tepat Waktu', 'Terlambat'])->nullable()->after('jam_pulang');
-            $table->enum('status_pulang', ['Sesuai', 'Cepat'])->nullable()->after('status_masuk');
+            $table->time('jam_pulang')->nullable();
+            $table->enum('status_masuk', ['Tepat Waktu', 'Terlambat'])->nullable();
+            $table->enum('status_pulang', ['Sesuai', 'Cepat'])->nullable();
         });
     }
 
