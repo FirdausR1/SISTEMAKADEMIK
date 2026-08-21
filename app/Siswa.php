@@ -13,7 +13,7 @@ class Siswa extends Model
     protected $fillable = [
         'no_induk', 'nis', 'nisn', 'nama_siswa', 'kelas_id', 'tapel_id', 'jk', 'telp', 
         'tmp_lahir', 'tgl_lahir', 'agama', 'alamat', 'nama_ayah', 'nama_ibu', 
-        'pekerjaan_ayah', 'pekerjaan_ibu', 'no_telp_ortu', 'foto', 'ttd'
+        'pekerjaan_ayah', 'pekerjaan_ibu', 'no_telp_ortu', 'foto', 'face_descriptor', 'ttd'
     ];
 
     public function kelas()

@@ -5,7 +5,7 @@
     </footer>
 
     <!-- Control Sidebar -->
-    <aside class="control-sidebar control-sidebar-dark">
+    <aside class="control-sidebar control-sidebar-light">
         <!-- Control sidebar content goes here -->
     </aside>
     <!-- /.control-sidebar -->
@@ -202,7 +202,7 @@
 
 @yield('script')
 
-@if (count($errors)>0)
+@if (isset($errors) && count($errors) > 0)
     @foreach ($errors->all() as $error)
         <script>
             toastr.error("{{ $error }}");

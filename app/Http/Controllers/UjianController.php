@@ -8,6 +8,7 @@ use App\JawabanSiswa;
 use App\Kelas;
 use App\Mapel;
 use App\PilihanJawaban;
+use App\Rpp;
 use App\SesiUjian;
 use App\Siswa;
 use App\Soal;
@@ -40,14 +41,12 @@ class UjianController extends Controller
         $user = Auth::user();
         if ($user->role == 'Guru') {
             $guru = Guru::where('id_card', $user->id_card)->first();
-            if ($guru) {
-                $jadwal = Jadwal::where('guru_id', $guru->id)->get();
-                $kelas = Kelas::whereIn('id', $jadwal->pluck('kelas_id'))->orderBy('nama_kelas')->get();
-                $mapel = Mapel::where('id', $guru->mapel_id)->get();
-            } else {
-                $kelas = Kelas::orderBy('nama_kelas')->get();
-                $mapel = Mapel::orderBy('nama_mapel')->get();
-            }
+            $guru_id = $guru ? $guru->id : null;
+            $jadwal = Jadwal::where('guru_id', $guru_id)->get();
+            $kelas_ids = $jadwal->pluck('kelas_id')->unique();
+            $mapel_ids = $jadwal->pluck('mapel_id')->unique();
+            $kelas = Kelas::whereIn('id', $kelas_ids)->orderBy('nama_kelas')->get();
+            $mapel = Mapel::whereIn('id', $mapel_ids)->orderBy('nama_mapel')->get();
         } else {
             $kelas = Kelas::orderBy('nama_kelas')->get();
             $mapel = Mapel::orderBy('nama_mapel')->get();
@@ -58,20 +57,18 @@ class UjianController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'judul' => 'required',
-            'mapel_id' => 'required',
-            'kelas_id' => 'required',
-            'tipe' => 'required',
+            'judul' => 'required|string|max:255',
+            'mapel_id' => 'required|exists:mapel,id',
+            'kelas_id' => 'required|exists:kelas,id',
+            'tipe' => 'required|in:pilihan_ganda,essay,campuran',
+            'durasi' => 'nullable|integer|min:1',
         ]);
 
         $user = Auth::user();
-        $guru_id = 0;
+        $guru_id = null;
         if ($user->role == 'Guru') {
             $guru = Guru::where('id_card', $user->id_card)->first();
-            $guru_id = $guru ? $guru->id : 0;
-        } else {
-            $kelas = Kelas::find($request->kelas_id);
-            $guru_id = $kelas->guru_id ?? 0;
+            $guru_id = $guru ? $guru->id : null;
         }
 
         $ujian = Ujian::create([
@@ -97,7 +94,26 @@ class UjianController extends Controller
     {
         $id = Crypt::decrypt($id);
         $ujian = Ujian::with(['soal.pilihan', 'kelas', 'mapel'])->findOrFail($id);
-        return view('guru.cbt.show', compact('ujian'));
+
+        // Ambil daftar RPP yang relevan untuk guru ini atau mapel ini
+        $guruId = null;
+        if (Auth::user()->role == 'Guru') {
+            $guru = Guru::where('id_card', Auth::user()->id_card)->first();
+            $guruId = $guru ? $guru->id : null;
+        }
+
+        $rppQuery = Rpp::with(['mapel']);
+        if ($guruId) {
+            $rppQuery->where(function($q) use ($guruId, $ujian) {
+                $q->where('guru_id', $guruId)
+                  ->orWhere('mapel_id', $ujian->mapel_id);
+            });
+        } elseif ($ujian->mapel_id) {
+            $rppQuery->where('mapel_id', $ujian->mapel_id);
+        }
+        $rpps = $rppQuery->orderBy('created_at', 'desc')->get();
+
+        return view('guru.cbt.show', compact('ujian', 'rpps'));
     }
 
     public function edit($id)
@@ -439,108 +455,234 @@ class UjianController extends Controller
         $withWacana = $request->has('gen_wacana');
         $withAudio = $request->has('gen_audio') || $tipe == 'listening_en';
 
-        $lastNo = Soal::where('ujian_id', $ujian->id)->max('nomor_urut') ?? 0;
+        // Integrasi Sinkronisasi RPP / Modul Ajar
+        $rppId = $request->rpp_id;
+        $rppContext = '';
+        $rppNama = '';
+        if (!empty($rppId)) {
+            $rpp = Rpp::find($rppId);
+            if ($rpp) {
+                $rppNama = $rpp->judul;
+                $rppContext = "\n--- DOKUMEN RPP / MODUL AJAR RUJUKAN RESMI GURU ---\n" .
+                    "Judul RPP: {$rpp->judul}\n" .
+                    "Topik / Materi Pokok: {$rpp->topik}\n" .
+                    "Jenjang/Kelas/Fase: {$rpp->jenjang} / {$rpp->kelas} / {$rpp->fase}\n" .
+                    "Model Pembelajaran: {$rpp->model_pembelajaran}\n";
+                if (!empty($rpp->konten)) {
+                    $rppSnippet = substr(trim(strip_tags($rpp->konten)), 0, 2500);
+                    $rppContext .= "Ringkasan Muatan Materi, CP & Asesmen RPP:\n{$rppSnippet}\n";
+                }
+            }
+        }
 
-        $geminiKey = trim(env('GEMINI_API_KEY', 'AQ.Ab8RN6JpgiXnbx1AEr8K78PqF06SD1O-f2c36BCbEc25yeB3jg'));
-        $openaiKey = trim(env('OPENAI_API_KEY'));
+        $levelsStr = is_array($levels) ? implode(', ', $levels) : $levels;
+        $distStr = implode(', ', $distribulasi);
+
+        // Build comprehensive Prompt for CBT Questions
+        $systemPrompt = "Buatlah {$totalItems} butir soal ujian {$mapelNama} tingkat {$tingkatKelas} ({$fase}) untuk topik \"{$topik}\" yang selaras dengan Kurikulum Nasional / Merdeka.
+Konfigurasi:
+- Mata Pelajaran: {$mapelNama}
+- Topik / Materi Pokok: {$topik}
+- Detail Materi: {$materiDetail}
+- Tingkat / Fase: {$tingkatKelas} / {$fase}
+- Tipe Soal: {$tipe}
+- Jumlah Opsi: {$jumlahOpsi}
+- Distribusi Kesulitan per Soal: {$distStr}
+- Target Level Kognitif: {$levelsStr}
+{$rppContext}
+
+Format JSON Wajib:
+Kembalikan HANYA JSON array valid tanpa pembuka/penutup markdown ```json.
+Setiap elemen array berisi objek:
+- \"q\": Teks lengkap pertanyaan soal
+- \"a\": Teks pilihan jawaban A
+- \"b\": Teks pilihan jawaban B
+- \"c\": Teks pilihan jawaban C
+- \"d\": Teks pilihan jawaban D
+" . ($jumlahOpsi >= 5 ? "- \"e\": Teks pilihan jawaban E\n" : "") . "
+- \"k\": Huruf kunci jawaban benar ('A'/'B'/'C'/'D'" . ($jumlahOpsi >= 5 ? "/'E'" : "") . ")
+- \"p\": Pembahasan mendalam & kunci jawaban
+- \"t\": Tingkat kesulitan ('Mudah'/'Sedang'/'Sulit (HOTS)')
+- \"img\": Deskripsi visual singkat jika butuh ilustrasi (atau string kosong)";
+
+        $geminiKey = trim(env('RPP_GEMINI_API_KEY') ?: env('GEMINI_API_KEY'));
+        $openaiKey = trim(env('RPP_OPENAI_API_KEY') ?: env('OPENAI_API_KEY'));
+        $groqKey = trim(env('RPP_GROQ_API_KEY') ?: env('GROQ_API_KEY'));
 
         $soalList = [];
         $providerUsed = '';
         $lastError = '';
 
-        // 1. Coba panggil Gemini API lebih dulu (Primary API)
-        if (!empty($geminiKey)) {
-            $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
-            $data = [
-                'contents' => [
-                    [
-                        'parts' => [
-                            ['text' => $systemPrompt]
+        // 1. Coba OpenAI jika tersedia
+        if (!empty($openaiKey)) {
+            try {
+                $openAiUrl = 'https://api.openai.com/v1/chat/completions';
+                $openAiData = [
+                    'model' => 'gpt-4o-mini',
+                    'messages' => [
+                        [
+                            'role' => 'system',
+                            'content' => 'Anda adalah AI pembuat soal asesmen kurikulum nasional yang presisi dan selalu mengembalikan JSON array murni tanpa markdown.'
+                        ],
+                        [
+                            'role' => 'user',
+                            'content' => $systemPrompt
                         ]
-                    ]
-                ]
-            ];
-
-            $ch = curl_init($url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Content-Type: application/json',
-                'X-goog-api-key: ' . $geminiKey
-            ]);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
-
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-
-            if ($httpCode >= 200 && $httpCode < 300 && $response) {
-                $responseData = json_decode($response, true);
-                $reply = $responseData['candidates'][0]['content']['parts'][0]['text'] ?? "[]";
-                $reply = preg_replace('/```json/i', '', $reply);
-                $reply = preg_replace('/```/', '', $reply);
-                $parsed = json_decode(trim($reply), true);
-                if (is_array($parsed) && count($parsed) > 0) {
-                    $soalList = $parsed;
-                    $providerUsed = 'Gemini AI';
-                }
-            } else {
-                $lastError = 'Gemini HTTP ' . $httpCode;
-            }
-        }
-
-        // 2. Jika Gemini gagal / kosong, coba panggil OpenAI API (Fallback API)
-        if ((!is_array($soalList) || count($soalList) == 0) && !empty($openaiKey)) {
-            $openAiUrl = 'https://api.openai.com/v1/chat/completions';
-            $openAiData = [
-                'model' => 'gpt-4o-mini',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => 'Anda adalah AI pembuat soal ujian yang presisi dan selalu mengembalikan JSON array murni tanpa markdown.'
                     ],
-                    [
-                        'role' => 'user',
-                        'content' => $systemPrompt
-                    ]
-                ],
-                'temperature' => 0.7
-            ];
+                    'temperature' => 0.4
+                ];
 
-            $ch = curl_init($openAiUrl);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($openAiData));
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Content-Type: application/json',
-                'Authorization: Bearer ' . $openaiKey
-            ]);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+                $ch = curl_init($openAiUrl);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($openAiData));
+                curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $openaiKey
+                ]);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 60);
 
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
 
-            if ($httpCode >= 200 && $httpCode < 300 && $response) {
-                $responseData = json_decode($response, true);
-                $reply = $responseData['choices'][0]['message']['content'] ?? "[]";
-                $reply = preg_replace('/```json/i', '', $reply);
-                $reply = preg_replace('/```/', '', $reply);
-                $parsed = json_decode(trim($reply), true);
-                if (is_array($parsed) && count($parsed) > 0) {
-                    $soalList = $parsed;
-                    $providerUsed = 'OpenAI (GPT-4o)';
+                if ($httpCode >= 200 && $httpCode < 300 && $response) {
+                    $responseData = json_decode($response, true);
+                    $reply = $responseData['choices'][0]['message']['content'] ?? "[]";
+                    $reply = preg_replace('/```json/i', '', $reply);
+                    $reply = preg_replace('/```/', '', $reply);
+                    $parsed = json_decode(trim($reply), true);
+                    if (is_array($parsed) && count($parsed) > 0) {
+                        $soalList = $parsed;
+                        $providerUsed = 'OpenAI (GPT-4o Mini)';
+                    }
                 }
-            } else {
-                $lastError .= ($lastError ? ' | ' : '') . 'OpenAI HTTP ' . $httpCode;
+            } catch (\Exception $e) {
+                // Fallback ke Gemini
             }
         }
 
+        // 2. Coba Gemini API (Google multi-model fallback)
+        if ((!is_array($soalList) || count($soalList) == 0) && !empty($geminiKey)) {
+            $geminiModels = ['gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-pro-latest'];
+            foreach ($geminiModels as $gModel) {
+                try {
+                    $url = "https://generativelanguage.googleapis.com/v1beta/models/{$gModel}:generateContent?key=" . $geminiKey;
+                    $data = [
+                        'contents' => [
+                            [
+                                'parts' => [
+                                    ['text' => $systemPrompt]
+                                ]
+                            ]
+                        ],
+                        'generationConfig' => [
+                            'temperature' => 0.4,
+                            'maxOutputTokens' => 8192,
+                        ]
+                    ];
+
+                    $ch = curl_init($url);
+                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($ch, CURLOPT_POST, true);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+                    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                        'Content-Type: application/json'
+                    ]);
+                    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                    curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+                    $response = curl_exec($ch);
+                    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    curl_close($ch);
+
+                    if ($httpCode >= 200 && $httpCode < 300 && $response) {
+                        $responseData = json_decode($response, true);
+                        $reply = $responseData['candidates'][0]['content']['parts'][0]['text'] ?? "[]";
+                        $reply = preg_replace('/```json/i', '', $reply);
+                        $reply = preg_replace('/```/', '', $reply);
+                        $parsed = json_decode(trim($reply), true);
+                        if (is_array($parsed) && count($parsed) > 0) {
+                            $soalList = $parsed;
+                            $providerUsed = 'Gemini AI (' . $gModel . ')';
+                            break;
+                        }
+                    } else {
+                        $lastError = 'Gemini ' . $gModel . ' HTTP ' . $httpCode;
+                    }
+                } catch (\Exception $e) {
+                    // Try next model
+                }
+            }
+        }
+
+        // 3. Coba Groq API jika ada
+        if ((!is_array($soalList) || count($soalList) == 0) && !empty($groqKey)) {
+            try {
+                $groqUrl = 'https://api.groq.com/openai/v1/chat/completions';
+                $groqData = [
+                    'model' => 'llama-3.3-70b-versatile',
+                    'messages' => [
+                        ['role' => 'system', 'content' => 'Anda adalah AI pembuat soal kurikulum nasional yang selalu mengembalikan JSON array murni tanpa markdown.'],
+                        ['role' => 'user', 'content' => $systemPrompt]
+                    ],
+                    'temperature' => 0.4,
+                    'max_tokens' => 8000
+                ];
+
+                $ch = curl_init($groqUrl);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($groqData));
+                curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $groqKey
+                ]);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+
+                if ($httpCode >= 200 && $httpCode < 300 && $response) {
+                    $responseData = json_decode($response, true);
+                    $reply = $responseData['choices'][0]['message']['content'] ?? "[]";
+                    $reply = preg_replace('/```json/i', '', $reply);
+                    $reply = preg_replace('/```/', '', $reply);
+                    $parsed = json_decode(trim($reply), true);
+                    if (is_array($parsed) && count($parsed) > 0) {
+                        $soalList = $parsed;
+                        $providerUsed = 'Groq AI (Llama 3.3)';
+                    }
+                }
+            } catch (\Exception $e) {
+                // Fallback
+            }
+        }
+
+        // 4. Fallback jika semua API eksternal offline / limit: gunakan template engine cerdas
         if (!is_array($soalList) || count($soalList) == 0) {
-            return redirect()->route('cbt.show', Crypt::encrypt($ujian->id))->with('error', 'Gagal generate soal dari AI. Silakan coba lagi ('.$lastError.').');
+            $soalList = [];
+            for ($idx = 0; $idx < $totalItems; $idx++) {
+                $lvl = $levels[$idx % count($levels)] ?? 'C3';
+                $diff = $distribulasi[$idx] ?? 'Sedang';
+                $built = $this->buildAiQuestionContent($topik, $mapelNama, $idx + 1, $lvl, $diff, $jumlahOpsi, $materiDetail, $fileTextContent, $fase, $tingkatKelas);
+                $soalList[] = [
+                    'q' => $built['pertanyaan'],
+                    'a' => $built['opsi']['A'] ?? 'Opsi A',
+                    'b' => $built['opsi']['B'] ?? 'Opsi B',
+                    'c' => $built['opsi']['C'] ?? 'Opsi C',
+                    'd' => $built['opsi']['D'] ?? 'Opsi D',
+                    'e' => $built['opsi']['E'] ?? 'Opsi E',
+                    'k' => $built['kunci'] ?? 'A',
+                    'p' => $built['pembahasan'] ?? 'Pembahasan materi terkait.',
+                    't' => $diff,
+                    'img' => $built['prompt_gambar'] ?? ''
+                ];
+            }
+            $providerUsed = 'Kurikulum Nasional Engine (Fallback)';
         }
 
         $lastNo = Soal::where('ujian_id', $ujian->id)->max('nomor_urut') ?? 0;

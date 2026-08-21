@@ -101,7 +101,7 @@
         </div>
         <div class="card-body">
           <div class="tab-content p-0">
-            {!! $pengumuman->isi !!}
+            {!! $pengumuman->isi ?? '<p>Belum ada pengumuman saat ini.</p>' !!}
           </div>
         </div>
       </div>

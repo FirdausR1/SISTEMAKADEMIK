@@ -2,7 +2,10 @@
 @section('page', 'Login Authentication')
 @section('content')
 <div class="card-body login-card-body">
-  <p class="login-box-msg">Sign in to start your session</p>
+  <div class="text-center mb-3">
+    <h5 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.3px;">Selamat Datang Kembali</h5>
+    <p class="text-muted small mb-0">Silakan masuk menggunakan kredensial akun Anda</p>
+  </div>
 
   <form action="{{ route('login') }}" method="post">
     @csrf
@@ -10,7 +13,7 @@
       <input id="email" type="text" class="form-control @error('email') is-invalid @enderror" placeholder="{{ __('Email / NIS / NIP') }}" name="email" value="{{ old('email') }}" autocomplete="off" autofocus>
       <div class="input-group-append">
         <div class="input-group-text">
-          <span class="fas fa-envelope"></span>
+          <span class="fas fa-user-shield"></span>
         </div>
       </div>
       @error('email')
@@ -19,6 +22,7 @@
         </span>
       @enderror
     </div>
+
     <div class="input-group mb-3">
       <input id="password" type="password" placeholder="{{ __('Password') }}" class="form-control @error('password') is-invalid @enderror" name="password" autocomplete="current-password">
       <div class="input-group-append">
@@ -32,35 +36,38 @@
         </span>
       @enderror
     </div>
-    <div class="row mb-1">
+
+    <div class="row align-items-center mb-3">
       <div class="col-7">
         <div class="icheck-primary">
           <input type="checkbox" id="remember" class="form-check-input" name="remember" {{ old('remember') ? 'checked' : '' }}>
-          <label for="remember">
-            {{ __('Remember Me') }}
+          <label for="remember" class="small text-muted font-weight-bold">
+            {{ __('Ingat Saya') }}
           </label>
         </div>
       </div>
       <!-- /.col -->
-      <div class="col-5">
-        <button type="submit" id="btn-login" class="btn btn-primary btn-block">{{ __('Login') }} &nbsp; <i class="nav-icon fas fa-sign-in-alt"></i></button>
+      <div class="col-5 text-right">
+        <button type="submit" id="btn-login" class="btn btn-primary btn-block shadow-sm">
+          {{ __('Masuk') }} &nbsp; <i class="fas fa-arrow-right"></i>
+        </button>
       </div>
       <!-- /.col -->
     </div>
   </form>
 
-  <p class="mb-1">
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top" style="font-size: 0.84rem;">
     @if (Route::has('password.request'))
-      <a class="text-center" href="{{ route('password.request') }}">
-        {{ __('Lupa Password?') }}
+      <a class="text-primary font-weight-bold" href="{{ route('password.request') }}">
+        <i class="fas fa-key mr-1"></i> {{ __('Lupa Password?') }}
       </a>
     @endif
-  </p>
-  <p class="mb-0">
-    <a class="text-center" href="{{ route('register') }}">Buat Akun Baru</a>
-  </p>
+    <a class="text-secondary font-weight-bold" href="{{ route('register') }}">
+      <i class="fas fa-user-plus mr-1"></i> Buat Akun
+    </a>
+  </div>
 </div>
 @endsection
 @section('script')
-  <!-- Scripts validation dihapus karena menyebabkan input disabled dan isu keamanan data password -->
+  <!-- Validation script handled safely -->
 @endsection

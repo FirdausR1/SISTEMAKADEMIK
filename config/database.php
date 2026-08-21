@@ -59,7 +59,14 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                PDO::MYSQL_ATTR_SSL_CA => (function() {
+                    $ca = env('MYSQL_ATTR_SSL_CA');
+                    if ($ca && file_exists($ca)) return $ca;
+                    if (file_exists('/etc/ssl/certs/ca-certificates.crt')) return '/etc/ssl/certs/ca-certificates.crt';
+                    if (file_exists('/etc/pki/tls/certs/ca-bundle.crt')) return '/etc/pki/tls/certs/ca-bundle.crt';
+                    if (file_exists('/etc/ssl/cert.pem')) return '/etc/ssl/cert.pem';
+                    return $ca;
+                })(),
             ]) : [],
         ],
 

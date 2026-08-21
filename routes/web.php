@@ -38,6 +38,9 @@ Route::middleware(['auth'])->group(function () {
   Route::get('/home', 'HomeController@index')->name('home');
   Route::get('/absensi/siswa/scan', 'AbsensiSiswaController@scanner')->name('absensi.siswa.scan');
   Route::post('/absensi/siswa/simpan', 'AbsensiSiswaController@simpan')->name('absensi.siswa.simpan');
+  Route::get('/absensi/siswa/face-data', 'AbsensiSiswaController@getFaceDataset')->name('absensi.siswa.face-data');
+  Route::post('/absensi/siswa/save-face-descriptor', 'AbsensiSiswaController@saveFaceDescriptor')->name('absensi.siswa.save-face-descriptor');
+  Route::post('/absensi/siswa/simpan-wajah', 'AbsensiSiswaController@simpanWajah')->name('absensi.siswa.simpan-wajah');
   Route::get('/absensi/siswa/rekap', 'AbsensiSiswaController@rekap')->name('absensi.siswa.rekap');
   Route::get('/absensi/siswa/rekap/export', 'AbsensiSiswaController@exportRekap')->name('absensi.siswa.rekap.export');
   Route::get('/rapot/cetak/{id}', 'RapotController@cetak_pdf')->name('rapot.cetak');
@@ -60,8 +63,20 @@ Route::middleware(['auth'])->group(function () {
   Route::delete('/izin/{id}', 'IzinSiswaController@destroy')->name('izin.destroy');
   Route::get('/izin/{id}/print', 'IzinSiswaController@print')->name('izin.print');
 
+  // Modul RPP & Perangkat Ajar (Guru & Pengelola)
+  Route::get('/guru/rpp', 'RppController@index')->name('rpp.index');
+  Route::get('/guru/rpp/create', 'RppController@create')->name('rpp.create');
+  Route::post('/guru/rpp', 'RppController@store')->name('rpp.store');
+  Route::post('/guru/rpp/upload', 'RppController@uploadFile')->name('rpp.upload');
+  Route::get('/guru/rpp/{id}/edit', 'RppController@edit')->name('rpp.edit');
+  Route::put('/guru/rpp/{id}', 'RppController@update')->name('rpp.update');
+  Route::delete('/guru/rpp/{id}', 'RppController@destroy')->name('rpp.destroy');
+  Route::get('/guru/rpp/{id}/download-pdf', 'RppController@downloadPdf')->name('rpp.download-pdf');
+  Route::get('/guru/rpp/{id}/download-word', 'RppController@downloadWord')->name('rpp.download-word');
+  Route::get('/guru/rpp/{id}', 'RppController@show')->name('rpp.show');
+
   // Generator RPP Routes (Guru & Pengelola)
-  Route::get('/guru/rpp-generator', 'RppController@index')->name('rpp.generator');
+  Route::get('/guru/rpp-generator', 'RppController@generator')->name('rpp.generator');
   Route::post('/guru/rpp-generator/generate', 'RppController@generate')->name('rpp.generate');
   Route::post('/guru/rpp-generator/export-pdf', 'RppController@exportPdf')->name('rpp.export-pdf');
   Route::post('/guru/rpp-generator/export-word', 'RppController@exportWord')->name('rpp.export-word');

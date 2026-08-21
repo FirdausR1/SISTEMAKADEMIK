@@ -22,12 +22,170 @@ class AbsensiSiswaController extends Controller
     {
         abort_unless($this->canScan($request), 403);
 
-        $absensi = AbsenSiswa::with(['siswa', 'kehadiran'])
+        $absensi = AbsenSiswa::with(['siswa.kelas', 'kehadiran'])
             ->whereDate('tanggal', date('Y-m-d'))
             ->latest()
             ->get();
 
-        return view('absensi.siswa-scan', compact('absensi'));
+        $kelasList = Kelas::orderBy('nama_kelas')->get();
+
+        return view('absensi.siswa-scan', compact('absensi', 'kelasList'));
+    }
+
+    public function getFaceDataset(Request $request)
+    {
+        abort_unless($this->canScan($request), 403);
+        $kelasId = $request->kelas_id;
+        $query = Siswa::with('kelas');
+        if (!empty($kelasId)) {
+            $query->where('kelas_id', $kelasId);
+        }
+        
+        $siswas = $query->get()->map(function($s) {
+            $hasPhoto = !empty($s->foto) && file_exists(public_path($s->foto));
+            $descriptor = null;
+            if (!empty($s->face_descriptor)) {
+                $decoded = json_decode($s->face_descriptor, true);
+                if (is_array($decoded) && count($decoded) === 128) {
+                    $descriptor = $decoded;
+                }
+            }
+
+            return [
+                'id' => $s->id,
+                'nama' => $s->nama_siswa,
+                'nis' => $s->no_induk,
+                'kelas' => $s->kelas->nama_kelas ?? '-',
+                'foto_url' => $s->foto ? asset($s->foto) : null,
+                'has_photo' => $hasPhoto,
+                'descriptor' => $descriptor,
+            ];
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $siswas
+        ]);
+    }
+
+    public function saveFaceDescriptor(Request $request)
+    {
+        abort_unless($this->canScan($request), 403);
+        $this->validate($request, [
+            'siswa_id' => 'required|exists:siswa,id',
+            'descriptor' => 'required|array|size:128',
+        ]);
+
+        $siswa = Siswa::findOrFail($request->siswa_id);
+        $siswa->update([
+            'face_descriptor' => json_encode($request->descriptor)
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Vector embedding wajah ' . $siswa->nama_siswa . ' berhasil disimpan.'
+        ]);
+    }
+
+    public function simpanWajah(Request $request)
+    {
+        abort_unless($this->canScan($request), 403);
+        $this->validate($request, ['siswa_id' => 'required|exists:siswa,id']);
+
+        $siswa = Siswa::with(['kelas', 'tapel'])->findOrFail($request->siswa_id);
+        
+        $absensi = AbsenSiswa::where('siswa_id', $siswa->id)
+            ->whereDate('tanggal', date('Y-m-d'))
+            ->first();
+
+        $sekolah = \App\Sekolah::first();
+        $currentTime = date('H:i:s');
+        $lateThreshold = $sekolah ? $sekolah->batas_jam_masuk : '07:00:00';
+        $earlyLeaveThreshold = $sekolah ? $sekolah->batas_jam_pulang : '16:00:00';
+        $mode = $request->input('mode', 'auto'); // 'auto', 'masuk', 'pulang'
+
+        if ($absensi) {
+            // Siswa sudah pernah absen masuk hari ini
+            if ($absensi->jam_pulang) {
+                return response()->json([
+                    'status' => 'already_out',
+                    'message' => $siswa->nama_siswa . ' sudah menyelesaikan presensi masuk dan pulang hari ini.'
+                ], 409);
+            }
+
+            // Jika scanner disetel khusus mode MASUK, jangan pernah catat pulang
+            if ($mode === 'masuk') {
+                return response()->json([
+                    'status' => 'already_in',
+                    'message' => $siswa->nama_siswa . ' sudah tercatat hadir masuk pada pukul ' . substr($absensi->jam_masuk, 0, 5) . '.'
+                ], 409);
+            }
+
+            // Jika mode AUTO: Lindungi dari accidental clock-out jika baru saja absen masuk (< 30 menit)
+            if ($mode === 'auto' && $absensi->jam_masuk) {
+                $masukTimestamp = strtotime($absensi->tanggal . ' ' . $absensi->jam_masuk);
+                $nowTimestamp = time();
+                $diffMinutes = ($nowTimestamp - $masukTimestamp) / 60;
+
+                if ($diffMinutes < 30) {
+                    return response()->json([
+                        'status' => 'too_soon',
+                        'message' => $siswa->nama_siswa . ' sudah absen masuk (pukul ' . substr($absensi->jam_masuk, 0, 5) . '). Belum waktu absen pulang.'
+                    ], 409);
+                }
+            }
+
+            // Catat Absen Pulang
+            $status_pulang = ($currentTime < $earlyLeaveThreshold) ? 'Cepat' : 'Sesuai';
+            $absensi->update([
+                'jam_pulang' => $currentTime,
+                'status_pulang' => $status_pulang,
+                'scanned_by' => $request->user()->id,
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'type' => 'pulang',
+                'message' => 'Absen PULANG Berhasil: ' . $siswa->nama_siswa,
+                'nama' => $siswa->nama_siswa,
+                'kelas' => $siswa->kelas->nama_kelas ?? '-',
+                'jam_masuk' => $absensi->jam_masuk,
+                'jam_pulang' => $currentTime,
+                'status_pulang' => $status_pulang,
+                'siswa_id' => $siswa->id,
+            ]);
+        } else {
+            // Siswa belum pernah absen hari ini
+            if ($mode === 'pulang') {
+                return response()->json([
+                    'status' => 'not_in_yet',
+                    'message' => $siswa->nama_siswa . ' belum melakukan absen masuk hari ini.'
+                ], 409);
+            }
+
+            $status_masuk = ($currentTime > $lateThreshold) ? 'Terlambat' : 'Tepat Waktu';
+            $absensi = AbsenSiswa::create([
+                'siswa_id' => $siswa->id,
+                'tapel_id' => $siswa->tapel_id,
+                'tanggal' => date('Y-m-d'),
+                'kehadiran_id' => 1,
+                'jam_masuk' => $currentTime,
+                'status_masuk' => $status_masuk,
+                'scanned_by' => $request->user()->id,
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'type' => 'masuk',
+                'message' => 'Absensi MASUK Berhasil: ' . $siswa->nama_siswa,
+                'nama' => $siswa->nama_siswa,
+                'kelas' => $siswa->kelas->nama_kelas ?? '-',
+                'jam_masuk' => $absensi->jam_masuk,
+                'jam_pulang' => '-',
+                'status_masuk' => $status_masuk,
+                'siswa_id' => $siswa->id,
+            ]);
+        }
     }
 
     public function simpan(Request $request)
@@ -54,19 +212,32 @@ class AbsensiSiswaController extends Controller
         $currentTime = date('H:i:s');
         $lateThreshold = $sekolah ? $sekolah->batas_jam_masuk : '07:00:00';
         $earlyLeaveThreshold = $sekolah ? $sekolah->batas_jam_pulang : '16:00:00';
+        $mode = $request->input('mode', 'auto'); // 'auto', 'masuk', 'pulang'
 
         if ($absensi) {
-            // Jika sudah ada absensi, maka ini adalah scan pulang
             if ($absensi->jam_pulang) {
-                return response()->json(['message' => $siswa->nama_siswa . ' sudah melakukan absen pulang hari ini.'], 409);
+                return response()->json(['message' => $siswa->nama_siswa . ' sudah menyelesaikan presensi masuk & pulang hari ini.'], 409);
+            }
+
+            if ($mode === 'masuk') {
+                return response()->json(['message' => $siswa->nama_siswa . ' sudah tercatat hadir masuk hari ini.'], 409);
+            }
+
+            if ($mode === 'auto' && $absensi->jam_masuk) {
+                $masukTimestamp = strtotime($absensi->tanggal . ' ' . $absensi->jam_masuk);
+                $nowTimestamp = time();
+                $diffMinutes = ($nowTimestamp - $masukTimestamp) / 60;
+
+                if ($diffMinutes < 30) {
+                    return response()->json(['message' => $siswa->nama_siswa . ' sudah absen masuk. Belum waktu absen pulang.'], 409);
+                }
             }
 
             $status_pulang = ($currentTime < $earlyLeaveThreshold) ? 'Cepat' : 'Sesuai';
-            
             $absensi->update([
                 'jam_pulang' => $currentTime,
                 'status_pulang' => $status_pulang,
-                'scanned_by' => $request->user()->id, // Optionally update who scanned them out
+                'scanned_by' => $request->user()->id,
             ]);
 
             return response()->json([
@@ -79,9 +250,11 @@ class AbsensiSiswaController extends Controller
                 'siswa_id' => $siswa->id,
             ]);
         } else {
-            // Ini adalah scan pertama (masuk)
-            $status_masuk = ($currentTime > $lateThreshold) ? 'Terlambat' : 'Tepat Waktu';
+            if ($mode === 'pulang') {
+                return response()->json(['message' => $siswa->nama_siswa . ' belum melakukan absen masuk hari ini.'], 409);
+            }
 
+            $status_masuk = ($currentTime > $lateThreshold) ? 'Terlambat' : 'Tepat Waktu';
             $absensi = AbsenSiswa::create([
                 'siswa_id' => $siswa->id,
                 'tapel_id' => $siswa->tapel_id,
@@ -95,7 +268,7 @@ class AbsensiSiswaController extends Controller
 
         return response()->json([
             'type' => 'masuk',
-            'message' => 'Absensi ' . $siswa->nama_siswa . ' berhasil dicatat.',
+            'message' => 'Absensi MASUK ' . $siswa->nama_siswa . ' berhasil dicatat.',
             'nama' => $siswa->nama_siswa,
             'kelas' => $siswa->kelas->nama_kelas,
             'jam_masuk' => $absensi->jam_masuk,

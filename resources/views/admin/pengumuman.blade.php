@@ -19,8 +19,8 @@
                 </div>
                 <div class="card-body pad">
                     <div class="mb-3">
-                        <input type="hidden" name="id" value="{{ $pengumuman->id }}">
-                        <textarea class="textarea @error('isi') is-invalid @enderror" name="isi" placeholder="Place some text here" style="width: 100%; height: 200px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;">{{ $pengumuman->isi }}</textarea>
+                        <input type="hidden" name="id" value="{{ $pengumuman->id ?? '' }}">
+                        <textarea class="textarea @error('isi') is-invalid @enderror" name="isi" placeholder="Tulis pengumuman di sini..." style="width: 100%; height: 200px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;">{{ $pengumuman->isi ?? '' }}</textarea>
                     </div>
                 </div>
             </form>

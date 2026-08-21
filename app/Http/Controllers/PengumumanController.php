@@ -10,7 +10,10 @@ class PengumumanController extends Controller
 {
     public function index()
     {
-        $pengumuman = Pengumuman::where('opsi', 'pengumuman')->first();
+        $pengumuman = Pengumuman::firstOrCreate(
+            ['opsi' => 'pengumuman'],
+            ['isi' => '<p>Selamat datang di Sistem Informasi Akademik Sekolah.</p>']
+        );
         return view('admin.pengumuman', compact('pengumuman'));
     }
 
@@ -22,13 +25,13 @@ class PengumumanController extends Controller
 
         Pengumuman::updateOrCreate(
             [
-                'id' => $request->id
+                'opsi' => 'pengumuman'
             ],
             [
                 'isi' => $request->isi,
             ]
         );
 
-        return redirect()->back()->with('success', 'Pengumuman berhasil di perbarui!');
+        return redirect()->back()->with('success', 'Pengumuman berhasil diperbarui!');
     }
 }

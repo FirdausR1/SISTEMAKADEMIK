@@ -1,9 +1,11 @@
 <!-- Main Sidebar Container -->
-<aside class="main-sidebar sidebar-dark-primary elevation-4">
+<aside class="main-sidebar sidebar-light-primary elevation-2">
     <!-- Brand Logo -->
-    <a href="" class="brand-link" style="">
-        <img src="{{ isset($sekolah_setting) && $sekolah_setting->logo ? asset($sekolah_setting->logo) : asset('img/favicon.png') }}" alt="Logo" class="brand-image img-circle elevation-3">
-        <span class="brand-text font-weight-light">{{ isset($sekolah_setting) && $sekolah_setting->nama_sekolah ? $sekolah_setting->nama_sekolah : 'SIAKAD' }}</span>
+    <a href="{{ url('/') }}" class="brand-link" style="background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 10px 14px; text-decoration: none; min-height: 56px;">
+        <img src="{{ isset($sekolah_setting) && $sekolah_setting->logo ? asset($sekolah_setting->logo) : asset('img/favicon.png') }}" alt="Logo" class="brand-image img-circle elevation-1" style="max-height: 38px; width: 38px; object-fit: contain; margin-left: 0; margin-right: 10px; flex-shrink: 0;">
+        <span class="brand-text font-weight-bold" style="color: #0f172a; font-size: 12.5px; line-height: 1.25; white-space: normal; word-break: break-word; overflow: visible;">
+            {{ isset($sekolah_setting) && $sekolah_setting->nama_sekolah ? $sekolah_setting->nama_sekolah : 'SIAKAD' }}
+        </span>
     </a>
 
     <!-- Sidebar -->
@@ -12,28 +14,11 @@
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                 @if (Auth::user()->role == 'Admin' || Auth::user()->role == 'Operator')
-                    <li class="nav-item has-treeview" id="liDashboard">
-                        <a href="#" class="nav-link" id="Dashboard">
+                    <li class="nav-item">
+                        <a href="{{ route('admin.home') }}" class="nav-link" id="AdminHome">
                             <i class="nav-icon fas fa-home"></i>
-                            <p>
-                                Dashboard
-                                <i class="fas fa-angle-left right"></i>
-                            </p>
+                            <p>Dashboard</p>
                         </a>
-                        <ul class="nav nav-treeview ml-4">
-                            <li class="nav-item">
-                                <a href="{{ url('/') }}" class="nav-link" id="Home">
-                                    <i class="fas fa-home nav-icon"></i>
-                                    <p>Dashboard</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.home') }}" class="nav-link" id="AdminHome">
-                                    <i class="fas fa-home nav-icon"></i>
-                                    <p>Dashboard Admin</p>
-                                </a>
-                            </li>
-                        </ul>
                     </li>
                     <li class="nav-item has-treeview" id="liMasterData">
                         <a href="#" class="nav-link" id="MasterData">
@@ -164,8 +149,8 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('absensi.siswa.scan') }}" class="nav-link" id="AbsensiSiswa">
-                            <i class="fas fa-qrcode nav-icon"></i>
-                            <p>Scan QR Siswa</p>
+                            <i class="fas fa-camera nav-icon text-primary"></i>
+                            <p>Presensi Wajah & QR</p>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -209,11 +194,28 @@
                             </li>
                         </ul>
                     </li>
-                    <li class="nav-item">
-                        <a href="{{ route('rpp.generator') }}" class="nav-link" id="RppAdmin">
-                            <i class="fas fa-file-invoice nav-icon" style="color: #6366f1;"></i>
-                            <p>Generator RPP (AI)</p>
+                    <li class="nav-item has-treeview" id="liRppAdmin">
+                        <a href="#" class="nav-link" id="RppAdmin">
+                            <i class="nav-icon fas fa-file-invoice text-primary"></i>
+                            <p>
+                                Perangkat Ajar (RPP)
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
                         </a>
+                        <ul class="nav nav-treeview ml-4">
+                            <li class="nav-item">
+                                <a href="{{ route('rpp.index') }}" class="nav-link" id="RppAdminList">
+                                    <i class="fas fa-list-alt nav-icon"></i>
+                                    <p>Data RPP Guru</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('rpp.generator') }}" class="nav-link" id="RppAdminGenerator">
+                                    <i class="fas fa-magic nav-icon"></i>
+                                    <p>Generator RPP (AI)</p>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('sekolah.index') }}" class="nav-link" id="Pengaturan">
@@ -242,8 +244,8 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('absensi.siswa.scan') }}" class="nav-link" id="AbsensiSiswa">
-                            <i class="fas fa-qrcode nav-icon"></i>
-                            <p>Scan QR Siswa</p>
+                            <i class="fas fa-camera nav-icon text-primary"></i>
+                            <p>Presensi Wajah & QR</p>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -318,11 +320,28 @@
                         </ul>
                     </li>
                     @endif
-                    <li class="nav-item">
-                        <a href="{{ route('rpp.generator') }}" class="nav-link" id="RppGenerator">
-                            <i class="fas fa-file-invoice nav-icon" style="color: #6366f1;"></i>
-                            <p>Generator RPP (AI)</p>
+                    <li class="nav-item has-treeview" id="liRppGuru">
+                        <a href="#" class="nav-link" id="RppGuru">
+                            <i class="nav-icon fas fa-file-invoice text-primary"></i>
+                            <p>
+                                Perangkat Ajar (RPP)
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
                         </a>
+                        <ul class="nav nav-treeview ml-4">
+                            <li class="nav-item">
+                                <a href="{{ route('rpp.index') }}" class="nav-link" id="RppList">
+                                    <i class="fas fa-list-alt nav-icon"></i>
+                                    <p>Daftar RPP / Modul</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('rpp.generator') }}" class="nav-link" id="RppGenerator">
+                                    <i class="fas fa-magic nav-icon"></i>
+                                    <p>Generator RPP (AI)</p>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     <li class="nav-item has-treeview" id="liElearning">
                         <a href="#" class="nav-link" id="ElearningMenu">

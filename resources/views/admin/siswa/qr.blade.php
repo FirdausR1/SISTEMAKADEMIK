@@ -11,34 +11,36 @@
                         .student-card {
                             position: relative;
                             overflow: hidden;
-                            min-height: 480px;
-                            border: 1px solid #b9c9d8;
-                            border-radius: 14px;
+                            min-height: 440px;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 16px;
                             background: #fff;
-                            box-shadow: 0 8px 24px rgba(25, 52, 77, .12);
+                            box-shadow: 0 10px 30px rgba(2, 132, 199, .1);
                         }
                         .student-card-header {
-                            padding: 15px 28px;
+                            padding: 16px 28px;
                             color: #fff;
-                            background: #135d83;
-                            border-bottom: 5px solid #f0b429;
+                            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+                            border-bottom: 5px solid #f59e0b;
                             display: flex;
                             align-items: center;
                             gap: 15px;
                         }
-                        .student-card-header h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: .4px; }
-                        .student-card-header p { margin: 3px 0 0; font-size: 13px; opacity: .9; }
-                        .student-card-body { display: flex; align-items: center; gap: 34px; padding: 30px 34px; }
-                        .student-photo { width: 170px; height: 220px; flex: 0 0 170px; object-fit: cover; border: 5px solid #e6edf2; border-radius: 8px; }
-                        .student-data { flex: 1; }
-                        .student-data h3 { margin: 0 0 20px; color: #135d83; font-size: 25px; text-transform: uppercase; }
-                        .student-data table { width: 100%; font-size: 16px; }
-                        .student-data td { padding: 6px 0; vertical-align: top; }
-                        .student-data td:first-child { width: 145px; color: #637789; }
-                        .student-data td:nth-child(2) { width: 15px; }
-                        .student-qr { flex: 0 0 190px; text-align: center; color: #637789; font-size: 12px; }
-                        .student-qr canvas, .student-qr img { width: 180px !important; height: 180px !important; padding: 8px; border: 1px solid #d8e2e9; border-radius: 8px; }
-                        .student-card-footer { padding: 12px 28px; color: #637789; border-top: 1px solid #e4ebf0; font-size: 11px; }
+                        .student-card-header h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #fff !important; }
+                        .student-card-header p { margin: 3px 0 0; font-size: 13px; opacity: .95; color: #e0f2fe !important; letter-spacing: 0.5px; }
+                        .student-card-body { display: flex; align-items: center; gap: 30px; padding: 26px 30px; }
+                        .student-photo { width: 160px; height: 210px; flex: 0 0 160px; object-fit: cover; border: 4px solid #f1f5f9; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+                        .student-data { flex: 1; min-width: 0; }
+                        .student-data h3 { margin: 0 0 16px; color: #0284c7; font-size: 22px; text-transform: uppercase; font-weight: 800; word-break: break-word; }
+                        .student-data table { width: 100%; font-size: 15px; }
+                        .student-data td { padding: 5px 0; vertical-align: top; }
+                        .student-data td:first-child { width: 140px; color: #64748b; font-weight: 600; }
+                        .student-data td:nth-child(2) { width: 15px; color: #94a3b8; }
+                        .student-data td:last-child { color: #0f172a; font-weight: 600; }
+                        .student-qr { flex: 0 0 180px; text-align: center; color: #0284c7; font-size: 12px; }
+                        .student-qr canvas, .student-qr img { width: 160px !important; height: 160px !important; padding: 8px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+                        .student-qr strong { display: inline-block; margin-top: 8px; background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 6px; font-weight: 700; }
+                        .student-card-footer { padding: 12px 28px; color: #64748b; border-top: 1px solid #e2e8f0; font-size: 12px; background: #f8fafc; display: flex; justify-content: space-between; }
                         @media print {
                             @page { size: A4 landscape; margin: 12mm; }
                             body { background: #fff !important; }

@@ -219,7 +219,7 @@
                         <div>
                           <button type="button" class="btn btn-primary font-weight-bold text-nowrap px-4 py-2"
                             onclick="generateAiImage({{ $s->id }})" id="btn-gen-ai-{{ $s->id }}"
-                            style="background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); border: none; border-radius: 8px; font-size: 13px; min-width: 160px;">
+                            style="background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); border: none; border-radius: 8px; font-size: 13px; min-width: 160px;">
                             <i class="fas fa-sparkles mr-1"></i> Buat Gambar AI
                           </button>
                         </div>
@@ -402,6 +402,38 @@
               $defaultKelasNum = 6;
             }
           @endphp
+
+          {{-- INTEGRASI SINKRONISASI RPP / MODUL AJAR --}}
+          <div class="alert alert-light border p-3 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between shadow-sm" style="border-radius: 12px; background: #f0f9ff !important; border-color: #bae6fd !important;">
+            <div class="d-flex align-items-center mb-2 mb-md-0">
+              <div style="width: 42px; height: 42px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 12px; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);">
+                <i class="fas fa-link"></i>
+              </div>
+              <div>
+                <strong class="text-dark d-block" style="font-size: 13.5px;"><i class="fas fa-magic text-primary mr-1"></i> Sinkronisasi Otomatis dengan RPP / Modul Ajar</strong>
+                <span class="small text-muted" style="font-size: 11.5px;">Pilih dokumen RPP agar butir soal, CP, dan tingkat kognitif otomatis selaras dengan materi kelas.</span>
+              </div>
+            </div>
+            <div class="col-md-5 px-0">
+              <select name="rpp_id" id="rpp_sync_select" class="form-control bg-white" onchange="syncFromRpp(this)" style="border-radius: 8px; border-color: #0284c7; font-weight: 600; height: 42px !important; line-height: 1.5 !important; padding: 6px 12px !important; font-size: 13.5px !important;">
+                <option value="">-- Pilih RPP untuk Sinkronisasi Otomatis --</option>
+                @if(isset($rpps) && count($rpps) > 0)
+                  @foreach($rpps as $r)
+                    <option value="{{ $r->id }}" 
+                      data-topik="{{ $r->topik ?: $r->judul }}" 
+                      data-mapel="{{ $r->mapel->nama_mapel ?? '' }}"
+                      data-fase="{{ $r->fase }}" 
+                      data-kelas="{{ $r->kelas }}"
+                      data-konten="{{ substr(strip_tags($r->konten ?? ''), 0, 1000) }}">
+                      📄 {{ $r->judul }} ({{ $r->kelas ?? 'Semua' }})
+                    </option>
+                  @endforeach
+                @else
+                  <option value="" disabled>Belum ada RPP tersimpan (Bisa dibuat di Menu RPP)</option>
+                @endif
+              </select>
+            </div>
+          </div>
 
           {{-- SECTION 1: IDENTITAS & MATERI KONTEKS (Matching SS 1) --}}
           <div class="row border-bottom pb-4 mb-4">
@@ -653,7 +685,7 @@
               </div>
 
               <button type="submit" class="btn btn-primary btn-block py-3 font-weight-bold shadow-sm mt-3"
-                style="background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); border: none; border-radius: 12px; font-size: 15px;">
+                style="background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); border: none; border-radius: 12px; font-size: 15px;">
                 + Tambahkan ke Daftar Struktur
               </button>
             </div>
@@ -832,6 +864,34 @@
       }
       alert('Prompt disalin: "' + promptVal + '"\n\nMengarahkan ke Gemini AI...');
       window.open('https://gemini.google.com', '_blank');
+    }
+
+    function syncFromRpp(selectEl) {
+      var opt = selectEl.options[selectEl.selectedIndex];
+      if (!opt || !opt.value) return;
+
+      var topik = opt.getAttribute('data-topik') || '';
+      var mapel = opt.getAttribute('data-mapel') || '';
+      var fase = opt.getAttribute('data-fase') || '';
+      var kelas = opt.getAttribute('data-kelas') || '';
+      var konten = opt.getAttribute('data-konten') || '';
+
+      if (topik) {
+        $('input[name="topik"]').val(topik);
+      }
+      if (mapel && $('input[name="nama_mapel_custom"]').length) {
+        $('input[name="nama_mapel_custom"]').val(mapel);
+      }
+      if (fase) {
+        $('#fase_select').val(fase).trigger('change');
+      }
+      if (konten) {
+        $('textarea[name="materi_detail"]').val("Rujukan RPP: " + opt.text.trim() + "\nRingkasan Capaian Pembelajaran & Materi:\n" + konten);
+      }
+
+      if (typeof toastr !== 'undefined') {
+        toastr.success("Data berhasil disinkronkan dari " + opt.text.trim(), "⚡ RPP Terhubung");
+      }
     }
   </script>
 @endsection

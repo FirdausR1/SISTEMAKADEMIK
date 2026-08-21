@@ -35,31 +35,32 @@
         }
         .cards-container {
             display: grid;
-            grid-template-columns: 94mm 94mm;
-            gap: 5mm 6mm;
+            grid-template-columns: 96mm 96mm;
+            gap: 6mm 6mm;
             justify-content: center;
         }
         .student-card {
-            width: 94mm;
-            height: 60mm;
+            width: 96mm;
+            height: 62mm;
             box-sizing: border-box;
             position: relative;
             overflow: hidden;
-            border: 0.3mm solid #b9c9d8;
+            border: 0.3mm solid #cbd5e1;
             border-radius: 8px;
             background: #fff;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
         .student-card-header {
-            padding: 1.5mm 3mm;
+            padding: 1.8mm 3mm;
             color: #fff !important;
-            background: #135d83 !important;
-            border-bottom: 1.2mm solid #f0b429;
-            height: 11mm;
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+            border-bottom: 1.2mm solid #f59e0b;
+            height: 11.5mm;
             display: flex;
             align-items: center;
             gap: 2.5mm;
@@ -67,80 +68,133 @@
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        .student-card-header h2 { margin: 0; font-size: 8.5pt; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; line-height: 1.2; color: #fff !important; }
-        .student-card-header p { margin: 0; font-size: 6pt; opacity: .9; line-height: 1.2; color: #fff !important; }
+        .student-card-header h2 { 
+            margin: 0; 
+            font-size: 7.5pt; 
+            font-weight: 800; 
+            letter-spacing: .3px; 
+            text-transform: uppercase; 
+            line-height: 1.15; 
+            color: #fff !important; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis;
+        }
+        .student-card-header p { 
+            margin: 0.5mm 0 0; 
+            font-size: 5.5pt; 
+            opacity: .95; 
+            line-height: 1; 
+            color: #e0f2fe !important; 
+            letter-spacing: 0.5px;
+        }
         
         .student-card-body { 
             display: flex; 
             align-items: center; 
-            gap: 3mm; 
-            padding: 2.5mm 4mm; 
-            height: 42.5mm;
+            gap: 2.5mm; 
+            padding: 2mm 3mm; 
+            height: 44.5mm;
             box-sizing: border-box;
+            background: #ffffff;
         }
         .student-photo { 
-            width: 22mm; 
-            height: 29mm; 
-            flex: 0 0 22mm; 
+            width: 20mm; 
+            height: 26mm; 
+            flex: 0 0 20mm; 
             object-fit: cover; 
-            border: 0.4mm solid #e6edf2; 
+            border: 0.4mm solid #cbd5e1; 
             border-radius: 4px; 
+            background: #f1f5f9;
         }
         .student-data { 
             flex: 1; 
             min-width: 0; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .student-data h3 { 
-            margin: 0 0 1.5mm; 
-            color: #135d83; 
-            font-size: 8.5pt; 
+            margin: 0 0 1.2mm; 
+            color: #0369a1; 
+            font-size: 7.8pt; 
             text-transform: uppercase; 
-            font-weight: bold; 
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-            line-height: 1.2;
+            font-weight: 800; 
+            white-space: normal; 
+            line-height: 1.15;
+            word-break: break-word;
         }
-        .student-data table { width: 100%; font-size: 6.5pt; line-height: 1.3; }
-        .student-data td { padding: 0.4mm 0; vertical-align: top; }
-        .student-data td:first-child { width: 22mm; color: #637789; }
-        .student-data td:nth-child(2) { width: 2mm; }
+        .student-data table { 
+            width: 100%; 
+            font-size: 6pt; 
+            line-height: 1.25; 
+            border-collapse: collapse;
+        }
+        .student-data td { 
+            padding: 0.35mm 0; 
+            vertical-align: top; 
+        }
+        .student-data td:first-child { 
+            width: 16mm; 
+            color: #64748b; 
+            font-weight: 600;
+        }
+        .student-data td:nth-child(2) { 
+            width: 2mm; 
+            color: #94a3b8;
+            text-align: center;
+        }
+        .student-data td:last-child {
+            color: #0f172a;
+            font-weight: 600;
+            word-break: break-word;
+        }
         
         .student-qr { 
-            flex: 0 0 20mm; 
+            flex: 0 0 19mm; 
             text-align: center; 
-            color: #637789; 
-            font-size: 5.5pt; 
+            color: #0284c7; 
+            font-size: 5pt; 
             display: flex; 
             flex-direction: column; 
             align-items: center; 
             justify-content: center; 
         }
         .student-qr .qr-canvas { 
-            width: 19mm; 
-            height: 19mm; 
+            width: 18mm; 
+            height: 18mm; 
             padding: 0.3mm; 
-            border: 0.2mm solid #d8e2e9; 
+            border: 0.2mm solid #cbd5e1; 
             border-radius: 4px; 
             background: #fff; 
             margin-bottom: 0.8mm; 
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: center; 
         }
         .student-qr .qr-canvas img, .student-qr .qr-canvas canvas {
-            width: 18mm !important;
-            height: 18mm !important;
+            width: 17mm !important;
+            height: 17mm !important;
+        }
+        .student-qr strong {
+            background: #e0f2fe;
+            color: #0284c7;
+            padding: 1px 3px;
+            border-radius: 2px;
+            font-size: 4.8pt;
+            letter-spacing: 0.2px;
+            display: inline-block;
         }
         .student-card-footer { 
-            padding: 1.5mm 4mm; 
-            color: #637789; 
-            border-top: 0.2mm solid #e4ebf0; 
-            font-size: 5.5pt; 
-            background: #fafbfc !important; 
-            height: 6.5mm;
+            padding: 1mm 3.5mm; 
+            color: #64748b; 
+            border-top: 0.2mm solid #e2e8f0; 
+            font-size: 5pt; 
+            background: #f8fafc !important; 
+            height: 5.5mm;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             box-sizing: border-box;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
@@ -183,14 +237,14 @@
             }
             .cards-container {
                 display: grid !important;
-                grid-template-columns: 94mm 94mm !important;
+                grid-template-columns: 96mm 96mm !important;
                 gap: 5mm 6mm !important;
                 justify-content: center !important;
                 margin: 0 auto !important;
                 width: 100% !important;
             }
             .student-card {
-                border: 0.2mm solid #555;
+                border: 0.2mm solid #334155;
             }
         }
     </style>
@@ -199,14 +253,14 @@
         <div class="card-body d-flex justify-content-between align-items-center">
             <div>
                 <h5 class="mb-0 font-weight-bold"><i class="fas fa-print mr-2 text-primary"></i>Cetak Kartu Siswa Kelas {{ $kelas->nama_kelas }}</h5>
-                <p class="text-muted small mb-0">Tampilan di bawah adalah simulasi lembar cetak A4 (94mm x 60mm per kartu, 8 kartu per halaman).</p>
+                <p class="text-muted small mb-0">Tampilan di bawah adalah simulasi lembar cetak A4 (96mm x 62mm per kartu, 8 kartu per halaman).</p>
             </div>
             <div>
-                <button type="button" class="btn btn-primary font-weight-bold px-4" onclick="window.print()">
-                    <i class="fas fa-file-pdf mr-1"></i> Cetak PDF
+                <button type="button" class="btn btn-primary font-weight-bold mr-2" onclick="window.print()">
+                    <i class="fas fa-print mr-1"></i> Cetak Dokumen PDF
                 </button>
-                <a href="{{ route('siswa.kelas', Crypt::encrypt($kelas->id)) }}" class="btn btn-default">
-                    Kembali Ke Kelas
+                <a href="{{ route('siswa.kelas', Crypt::encrypt($kelas->id)) }}" class="btn btn-outline-secondary font-weight-bold">
+                    <i class="fas fa-arrow-left mr-1"></i> Kembali
                 </a>
             </div>
         </div>
@@ -235,10 +289,8 @@
                                         <img src="{{ asset('img/favicon.png') }}" style="width: 7mm; height: 7mm; object-fit: contain;">
                                     @endif
                                     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center;">
-                                        <h2 style="font-size: 7.5pt; font-weight: 700; margin: 0; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; color: #fff !important;">
-                                            {{ $sekolah->nama_sekolah ?? 'Sistem Informasi Akademik' }}
-                                        </h2>
-                                        <p style="font-size: 5.5pt; margin: 0; line-height: 1.1; color: #fff !important; opacity: 0.9;">KARTU IDENTITAS SISWA</p>
+                                        <h2>{{ $sekolah->nama_sekolah ?? 'Sistem Informasi Akademik' }}</h2>
+                                        <p>KARTU IDENTITAS SISWA</p>
                                     </div>
                                 </div>
                                 <div class="student-card-body">
@@ -246,11 +298,9 @@
                                     <div class="student-data">
                                         <h3>{{ $card['siswa']->nama_siswa }}</h3>
                                         <table>
-                                            <tr><td>NIS / NISN</td><td>:</td><td>{{ $card['siswa']->no_induk }} / {{ $card['siswa']->nis ?? '-' }}</td></tr>
+                                            <tr><td>NIS / NISN</td><td>:</td><td>{{ $card['siswa']->no_induk }} / {{ $card['siswa']->nisn ?? $card['siswa']->nis ?? '-' }}</td></tr>
                                             <tr><td>Kelas</td><td>:</td><td>{{ $card['siswa']->kelas->nama_kelas }}</td></tr>
-                                            <tr><td>Tahun Pelajaran</td><td>:</td><td>{{ $card['siswa']->tapel->tahun_pelajaran ?: '-' }}</td></tr>
-                                            <tr><td>Semester</td><td>:</td><td>{{ $card['siswa']->tapel->semester ?: '-' }}</td></tr>
-                                            <tr><td>Tempat, Tgl Lahir</td><td>:</td><td>{{ $card['siswa']->tmp_lahir ?: '-' }}, {{ $card['siswa']->tgl_lahir ? date('d-m-Y', strtotime($card['siswa']->tgl_lahir)) : '-' }}</td></tr>
+                                            <tr><td>TTL</td><td>:</td><td>{{ $card['siswa']->tmp_lahir ?: '-' }}, {{ $card['siswa']->tgl_lahir ? date('d/m/Y', strtotime($card['siswa']->tgl_lahir)) : '-' }}</td></tr>
                                             <tr><td>Jenis Kelamin</td><td>:</td><td>{{ $card['siswa']->jk == 'L' ? 'Laki-laki' : 'Perempuan' }}</td></tr>
                                         </table>
                                     </div>
@@ -259,7 +309,10 @@
                                         <strong>SCAN ABSENSI</strong>
                                     </div>
                                 </div>
-                                <div class="student-card-footer">Kartu ini digunakan untuk keperluan identitas dan absensi siswa.</div>
+                                <div class="student-card-footer">
+                                    <span>T.A. {{ $card['siswa']->tapel->tahun_pelajaran ?? '-' }} ({{ $card['siswa']->tapel->semester ?? '-' }})</span>
+                                    <span>Kartu Identitas Resmi Siswa</span>
+                                </div>
                             </div>
                         @endforeach
                     </div>
