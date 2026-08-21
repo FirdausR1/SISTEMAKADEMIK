@@ -26,13 +26,13 @@
                     <div class="col-md-6 mb-3">
                         <div class="form-group mb-0">
                             <label class="font-weight-bold text-dark small mb-1">Nama Sekolah <span class="text-danger">*</span></label>
-                            <input type="text" name="nama_sekolah" class="form-control" value="{{ old('nama_sekolah', $sekolah->nama_sekolah ?? '') }}" placeholder="Contoh: SMA Negeri 1 Unggulan Indonesia" required>
+                            <input type="text" name="nama_sekolah" class="form-control" value="{{ old('nama_sekolah', $sekolah->nama_sekolah ?? '') }}" placeholder="Contoh: SMA Islam Andalusia" required>
                         </div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <div class="form-group mb-0">
                             <label class="font-weight-bold text-dark small mb-1">Nama Kepala Sekolah <span class="text-danger">*</span></label>
-                            <input type="text" name="kepala_sekolah" class="form-control" value="{{ old('kepala_sekolah', $sekolah->kepala_sekolah ?? '') }}" placeholder="Contoh: Dr. H. Bambang Suryono, M.Pd." required>
+                            <input type="text" name="kepala_sekolah" class="form-control" value="{{ old('kepala_sekolah', $sekolah->kepala_sekolah ?? '') }}" placeholder="Contoh: Dr. H. Ahmad Andalusia, M.Pd." required>
                         </div>
                     </div>
                     <div class="col-md-6 mb-3">
