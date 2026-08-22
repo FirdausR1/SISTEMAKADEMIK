@@ -32,7 +32,7 @@
       </div>
       <!-- /.col -->
       <div class="col-6">
-        <a href="{{ route('register') }}" class="text-center btn-block btn btn-light text-blue">Buat Akun</a>
+        <a href="{{ route('register') }}" class="text-center btn-block btn btn-light text-blue">Daftar Akun Siswa</a>
       </div>
       <!-- /.col -->
     </div>

@@ -51,72 +51,44 @@ class RegisterController extends Controller
      */
     protected function validator(array $data)
     {
-        if ($data['role'] == 'Guru') {
-            $guru = Guru::where('id_card', $data['nomer'])->count();
-            if ($guru >= 1) {
-                $user = User::where('id_card', $data['nomer'])->count();
-                if ($user >= 1) {
-                    return Validator::make($data, [
-                        'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                        'password' => ['required', 'string', 'min:8', 'confirmed'],
-                        'role' => ['required'],
-                        'nomer' => ['required'],
-                        'guru' => ['required'],
-                    ]);
-                } else {
-                    return Validator::make($data, [
-                        'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                        'password' => ['required', 'string', 'min:8', 'confirmed'],
-                        'role' => ['required'],
-                        'nomer' => ['required'],
-                    ]);
-                }
-            } else {
-                return Validator::make($data, [
-                    'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                    'password' => ['required', 'string', 'min:8', 'confirmed'],
-                    'role' => ['required'],
-                    'nomer' => ['required'],
-                    'id_card' => ['required'],
-                ]);
+        $messages = [
+            'nomer.required' => 'Nomor Induk Siswa (NIS) wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar di sistem.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ];
+
+        $validator = Validator::make($data, [
+            'nomer' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], $messages);
+
+        $validator->after(function ($validator) use ($data) {
+            $role = $data['role'] ?? 'Siswa';
+            if ($role === 'Guru') {
+                $validator->errors()->add('role', 'Pendaftaran akun Guru hanya dapat dilakukan oleh Administrator Sekolah.');
+                return;
             }
-        } elseif ($data['role'] == 'Siswa') {
-            $siswa = Siswa::where('no_induk', $data['nomer'])->count();
-            if ($siswa >= 1) {
-                $user = User::where('no_induk', $data['nomer'])->count();
-                if ($user >= 1) {
-                    return Validator::make($data, [
-                        'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                        'password' => ['required', 'string', 'min:8', 'confirmed'],
-                        'role' => ['required'],
-                        'nomer' => ['required'],
-                        'siswa' => ['required'],
-                    ]);
+
+            $nomer = $data['nomer'] ?? '';
+            if ($nomer) {
+                $siswa = Siswa::where('no_induk', $nomer)->first();
+                if (!$siswa) {
+                    $validator->errors()->add('nomer', 'Maaf, NIS (' . $nomer . ') tidak ditemukan dalam data pokok Siswa.');
                 } else {
-                    return Validator::make($data, [
-                        'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                        'password' => ['required', 'string', 'min:8', 'confirmed'],
-                        'role' => ['required'],
-                        'nomer' => ['required'],
-                    ]);
+                    $userExists = User::where('no_induk', $nomer)->exists();
+                    if ($userExists) {
+                        $validator->errors()->add('nomer', 'Siswa dengan NIS ini sudah memiliki akun. Silakan login atau hubungi Administrator.');
+                    }
                 }
-            } else {
-                return Validator::make($data, [
-                    'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                    'password' => ['required', 'string', 'min:8', 'confirmed'],
-                    'role' => ['required'],
-                    'nomer' => ['required'],
-                    'no_induk' => ['required'],
-                ]);
             }
-        } else {
-            return Validator::make($data, [
-                'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                'password' => ['required', 'string', 'min:8', 'confirmed'],
-                'role' => ['required'],
-            ]);
-        }
+        });
+
+        return $validator;
     }
 
     /**
@@ -127,30 +99,14 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        if ($data['role'] == 'Guru') {
-            $guruId = Guru::where('id_card', $data['nomer'])->get();
-            foreach ($guruId as $val) {
-                $guru = Guru::findorfail($val->id);
-            }
-            return User::create([
-                'name' => $guru->nama_guru,
-                'email' => $data['email'],
-                'password' => Hash::make($data['password']),
-                'role' => $data['role'],
-                'id_card' => $data['nomer'],
-            ]);
-        } else {
-            $siswaId = Siswa::where('no_induk', $data['nomer'])->get();
-            foreach ($siswaId as $val) {
-                $siswa = Siswa::findorfail($val->id);
-            }
-            return User::create([
-                'name' => strtolower($siswa->nama_siswa),
-                'email' => $data['email'],
-                'password' => Hash::make($data['password']),
-                'role' => $data['role'],
-                'no_induk' => $data['nomer'],
-            ]);
-        }
+        $siswa = Siswa::where('no_induk', $data['nomer'])->firstOrFail();
+
+        return User::create([
+            'name' => $siswa->nama_siswa,
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'role' => 'Siswa',
+            'no_induk' => $data['nomer'],
+        ]);
     }
 }

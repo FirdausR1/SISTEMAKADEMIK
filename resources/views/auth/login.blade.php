@@ -63,7 +63,7 @@
       </a>
     @endif
     <a class="text-secondary font-weight-bold" href="{{ route('register') }}">
-      <i class="fas fa-user-plus mr-1"></i> Buat Akun
+      <i class="fas fa-user-graduate mr-1"></i> Daftar Akun Siswa
     </a>
   </div>
 </div>
